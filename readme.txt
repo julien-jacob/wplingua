@@ -4,7 +4,7 @@ Donate link: https://wplingua.com/
 Tags: ai translation, automatic translation, translate, translation, SEO
 Requires at least: 6.0
 Tested up to: 7.1
-Stable tag: 3.3.1
+Stable tag: 3.3.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -197,6 +197,11 @@ Your server’s database holds all the translations locally.
 
 == Changelog ==
 
+= 3.3.2 =
+
+* Better URL translation: Don't translate URL for original language
+* Fix: Some URL endpoint for WooCommerce
+
 = 3.3.1 =
 
 * New filter: wplng_allow_clear_website_cache
@@ -261,15 +266,6 @@ Your server’s database holds all the translations locally.
 = 2.16.7 =
 
 * Improved settings menu design
-
-= 2.16.6 =
-
-* Navigation menu settings
- * Fix icon alignment in Chrome
- * Review size and spacing
-* Option pages
- * Fix select input height on WordPress 7.1
- * Fix icon alignment in buttons on WordPress 7.1
 
 
 All changelogs and previous versions of the wpLingua plugin are available on the releases page of the project's GitHub repo: [https://github.com/julien-jacob/wplingua/releases](https://github.com/julien-jacob/wplingua/releases).

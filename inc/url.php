@@ -101,6 +101,11 @@ function wplng_url_translate_no_filter( $url, $language_target_id = '' ) {
 		$language_target_id = wplng_get_language_current_id();
 	}
 
+	// Return URL directly if if an original page
+	if ( wplng_get_language_website_id() === $language_target_id ) {
+		return $url;
+	}
+
 	// Apply links / Medias rules
 	$url_link_media_applied = wplng_link_media_apply_rules(
 		$url,
