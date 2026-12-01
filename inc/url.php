@@ -348,6 +348,13 @@ function wplng_url_is_translatable_no_filter( $url ) {
 		}
 	}
 
+	// Check for search page result
+	if ( is_search() || isset( $_GET['s'] ) ) {
+		return ( ! empty( get_option( 'wplng_translate_search' ) )
+			&& function_exists( 'wplngpro_translate_search_query' )
+		);
+	}
+
 	return true;
 }
 

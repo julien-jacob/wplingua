@@ -392,17 +392,6 @@ function wplng_start() {
 		 * Features
 		 */
 
-		// Search from translated languages
-		if ( ! empty( get_option( 'wplng_translate_search' ) )
-			&& wplng_api_feature_is_allow( 'search' )
-		) {
-			add_action( 'parse_query', 'wplng_translate_search_query' );
-			add_filter( 'get_search_query', 'wplng_search_put_tag' );
-			add_filter( 'wplng_translated_html', 'wplng_search_replace_tag', 5 );
-		} else {
-			add_filter( 'wplng_url_is_translatable', 'wplng_exclude_search', 20 );
-		}
-
 		// Redirect by browser language
 		$browser_language_redirect = get_option( 'wplng_browser_language_redirect' );
 		if ( $browser_language_redirect === 'js_only' ) {
