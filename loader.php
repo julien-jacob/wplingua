@@ -21,7 +21,6 @@ require_once WPLNG_PLUGIN_DIR . '/data/switcher.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/api-key.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/args.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/assets.php';
-require_once WPLNG_PLUGIN_DIR . '/inc/browser-language.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/buffering.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/cache.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/dictionary.php';

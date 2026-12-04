@@ -389,18 +389,6 @@ function wplng_start() {
 		add_action( 'update_option_wplng_target_languages', 'wplng_clear_folder_cache' );
 
 		/**
-		 * Features
-		 */
-
-		// Redirect by browser language
-		$browser_language_redirect = get_option( 'wplng_browser_language_redirect' );
-		if ( $browser_language_redirect === 'js_only' ) {
-			add_action( 'wp_head', 'wplng_browser_language_redirect_js_only', 2 );
-		} elseif ( $browser_language_redirect === 'php_js' ) {
-			add_action( 'template_redirect', 'wplng_browser_language_redirect_php_js' );
-		}
-
-		/**
 		 * Shortcode
 		 */
 

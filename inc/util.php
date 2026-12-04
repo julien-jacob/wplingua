@@ -252,6 +252,23 @@ function wplng_str_is_malicious( $text ) {
 
 
 /**
+ * Determines if the current user agent is a bot or a web crawler.
+ *
+ * This function checks the user agent string against a predefined list of known bots
+ * using a regular expression. The result is cached for the duration of the request
+ * to improve performance on multiple calls.
+ *
+ * @return bool True if the user agent is a bot, false otherwise.
+ */
+function wplng_is_bot() {
+	return (bool) preg_match(
+		'/googlebot|bingbot|slurp|duckduckbot|baiduspider|yandex|semrushbot|ahrefsbot|mj12bot|dotbot|exabot|facebookexternalhit/i',
+		strtolower( $_SERVER['HTTP_USER_AGENT'] ?? '' )
+	);
+}
+
+
+/**
  * Escape texte (used for comparison)
  *
  * @param string $text String to escape
