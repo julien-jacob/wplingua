@@ -90,7 +90,9 @@ function wplng_is_wplingua_admin_page() {
 	 * Check if is a wpLingua option page
 	 */
 
-	if ( 'admin.php' === $pagenow && wplng_is_wplingua_settings_page() ) {
+	if ( 'admin.php' === $pagenow
+		&& wplng_is_wplingua_settings_page()
+	) {
 		return true;
 	}
 
@@ -152,8 +154,9 @@ function wplng_create_menu_register() {
  */
 function wplng_create_menu() {
 
-	$data      = wplng_get_api_data();
-	$main_icon = 'dashicons-translation';
+	$data       = wplng_get_api_data();
+	$main_icon  = 'dashicons-translation';
+	$main_title = __( 'wpLingua', 'wplingua' );
 
 	if ( ! empty( $data['plan'] )
 		&& $data['plan'] !== 'FREE'
@@ -164,6 +167,8 @@ function wplng_create_menu() {
 			$main_icon = 'dashicons-warning';
 		} elseif ( ! is_plugin_active( 'wplingua-pro/wplingua-pro.php' ) ) {
 			$main_icon = 'dashicons-info-outline';
+		} else {
+			$main_title = __( 'wpLingua PRO', 'wplingua' );
 		}
 	}
 
@@ -172,7 +177,7 @@ function wplng_create_menu() {
 	 */
 	add_menu_page(
 		__( 'wpLingua: Settings', 'wplingua' ),
-		__( 'wpLingua', 'wplingua' ),
+		$main_title,
 		'edit_posts',
 		'wplingua-settings',
 		'',

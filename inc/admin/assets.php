@@ -118,7 +118,9 @@ function wplng_option_page_register_assets( $hook ) {
 function wplng_option_page_switcher_assets( $hook ) {
 
 	if ( ! is_admin()
-		|| $hook !== 'wplingua_page_wplingua-switcher'
+		|| ( $hook !== 'wplingua_page_wplingua-switcher'
+			&& $hook !== 'wplingua-pro_page_wplingua-switcher'
+		)
 	) {
 		return;
 	}
@@ -218,7 +220,9 @@ function wplng_option_page_switcher_assets( $hook ) {
 function wplng_option_page_exclusions_assets( $hook ) {
 
 	if ( ! is_admin()
-		|| $hook !== 'wplingua_page_wplingua-exclusions'
+		|| ( $hook !== 'wplingua_page_wplingua-exclusions'
+			&& $hook !== 'wplingua-pro_page_wplingua-exclusions'
+		)
 	) {
 		return;
 	}
@@ -251,7 +255,9 @@ function wplng_option_page_exclusions_assets( $hook ) {
 function wplng_option_page_link_media_assets( $hook ) {
 
 	if ( ! is_admin()
-		|| $hook !== 'wplingua_page_wplingua-link-media'
+		|| ( $hook !== 'wplingua_page_wplingua-link-media'
+			&& $hook !== 'wplingua-pro_page_wplingua-link-media'
+		)
 	) {
 		return;
 	}
@@ -302,7 +308,9 @@ function wplng_option_page_link_media_assets( $hook ) {
 function wplng_option_page_dictionary_assets( $hook ) {
 
 	if ( ! is_admin()
-		|| $hook !== 'wplingua_page_wplingua-dictionary'
+		|| ( $hook !== 'wplingua_page_wplingua-dictionary'
+			&& $hook !== 'wplingua-pro_page_wplingua-dictionary'
+		)
 	) {
 		return;
 	}
@@ -361,9 +369,11 @@ function wplng_option_page_dictionary_assets( $hook ) {
  * @return void
  */
 function wplng_option_page_mail_assets( $hook ) {
-	
+
 	if ( ! is_admin()
-		|| $hook !== 'wplingua_page_wplingua-mail'
+		|| ( $hook !== 'wplingua_page_wplingua-mail'
+			&& $hook !== 'wplingua-pro_page_wplingua-mail'
+		)
 	) {
 		return;
 	}
