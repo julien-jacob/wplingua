@@ -357,9 +357,6 @@ function wplng_start() {
 		// Redirect page if is called with an untranslate slug
 		add_action( 'template_redirect', 'wplng_redirect_translated_slug' );
 
-		// Translate WooCommerce cart URL
-		add_filter( 'woocommerce_get_cart_url', 'wplng_url_translate' );
-
 		/**
 		 * Generate JSON translation on the fly for wp-i18n.js
 		 */

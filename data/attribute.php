@@ -37,16 +37,6 @@ function wplng_data_attr_json_to_translate() {
 				'selector' => 'checkboxes-filter[:choices]',
 			),
 
-			// Plugin: WooCommerce
-			array(
-				'attr'     => 'data-wc-context',
-				'selector' => '[data-wc-context]',
-			),
-			array(
-				'attr'     => 'data-wp-context',
-				'selector' => '[data-wp-context]',
-			),
-
 			// Plugin: Elementor (or addon)
 			array(
 				'attr'     => 'data-premium-element-link',
@@ -212,16 +202,6 @@ function wplng_data_attr_text_to_translate() {
 			array(
 				'attr'     => 'data-title',
 				'selector' => '[data-title]',
-			),
-
-			// Plugin: WooCommerce
-			array(
-				'attr'     => 'data-order_button_text',
-				'selector' => '[data-order_button_text]',
-			),
-			array(
-				'attr'     => 'data-value',
-				'selector' => '#place_order[data-value]',
 			),
 
 			// Plugin: Elementor Essential Addons (Event Calendar)
