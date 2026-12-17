@@ -54,11 +54,10 @@ function wplng_search_replace_tag( $html ) {
 		return $html;
 	}
 
+	// Temporary mitigation: do not reflect the visitor's search term into the page.
 	$html = str_replace(
 		'%wplng-search-query%',
-		wplng_text_esc(
-			$wplng_translate_search_query
-		),
+		'',
 		$html
 	);
 
