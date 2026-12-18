@@ -4,7 +4,7 @@ Donate link: https://wplingua.com/
 Tags: ai translation, automatic translation, translate, translation, SEO
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 3.3.3
+Stable tag: 3.3.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -197,10 +197,14 @@ Your server’s database holds all the translations locally.
 
 == Changelog ==
 
+= 3.3.4 =
+
+* Security: Prevent stored XSS in the translation editor (reported by Afifudin Maarif).
+
 = 3.3.3 =
 
 * Tested up to WordPress 7.2
-* Fix: Prevent reflected XSS in the "“"Search from translated languages" feature by omitting search terms from translated page output (reported by Wordfence PRISM)
+* Fix: Prevent reflected XSS in the "Search from translated languages" feature by omitting search terms from translated page output (reported by Wordfence PRISM)
 
 = 3.3.2 =
 
@@ -252,25 +256,6 @@ Your server’s database holds all the translations locally.
 = 3.0.1 =
 
 * Fix uncaught "Failed to fetch" / "Load failed" JavaScript errors caused by the front-end heartbeat requests (notably on Safari/iOS)
-
-= 3.0.0 =
-
-* New settings page for automatic email translation
-* Do not translate URLs of WP JSON heartbeat requests
-* isable the cookie check by default for better compatibility (Complianz, iubenda)
-* Minor design improvements
-* Clear and optimize some code
-
-= 2.16.8 =
-
-* Improved plugin compatibility:
- * WooCommerce: Translate the "Place order" button
- * Contact Form 7: Translate quiz questions
-* Improved options page design
-
-= 2.16.7 =
-
-* Improved settings menu design
 
 
 All changelogs and previous versions of the wpLingua plugin are available on the releases page of the project's GitHub repo: [https://github.com/julien-jacob/wplingua/releases](https://github.com/julien-jacob/wplingua/releases).
