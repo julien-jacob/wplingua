@@ -289,7 +289,7 @@ function wplng_text_esc_displayed( $text ) {
 	$search  = array( '<', '&lt;', '>', '&gt;' );
 	$replace = array( '[', '[', ']', ']' );
 
-	$text = str_replace(
+	$text = str_ireplace(
 		$search,
 		$replace,
 		$text

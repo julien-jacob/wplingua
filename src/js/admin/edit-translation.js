@@ -43,21 +43,6 @@ jQuery(document).ready(function ($) {
 
 
     /**
-     * Decode HTML
-     */
-
-    function wplngDecodeHtml(string) {
-        let returnText = string;
-        returnText = returnText.replace(/&nbsp;/gi, " ");
-        returnText = returnText.replace(/&amp;/gi, "&");
-        returnText = returnText.replace(/&quot;/gi, '"');
-        returnText = returnText.replace(/&lt;/gi, "<");
-        returnText = returnText.replace(/&gt;/gi, ">");
-        return returnText;
-    }
-
-
-    /**
      * CLose editor modal
      */
 
@@ -353,9 +338,8 @@ jQuery(document).ready(function ($) {
             success: function (data) {
                 if (data.success) {
 
-                    // Put new HTML in modal
-                    let html = JSON.parse(data.data);
-                    html = wplngDecodeHtml(html.wplng_edit_html);
+                    // Keep escaped text as entities so it cannot become active markup.
+                    let html = JSON.parse(data.data).wplng_edit_html;
                     wplngEditor.html(html);
 
                     // Set edit URL
