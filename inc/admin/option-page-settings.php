@@ -413,7 +413,23 @@ function wplng_settings_part_languages_target() {
 
 function wplng_settings_part_features() {
 
-	$api_features = wplng_get_api_feature();
+	$api_features    = wplng_get_api_feature();
+	$pro_is_enable   = function_exists( 'wplngpro_is_enable' ) && wplngpro_is_enable();
+	$search_is_allow = $pro_is_enable && in_array( 'search', $api_features );
+
+	// Disabled fields are not submitted: send the saved values to keep them
+	if ( ! $pro_is_enable ) {
+		$pro_options = array(
+			'wplng_sitemap_xml'               => get_option( 'wplng_sitemap_xml', 1 ),
+			'wplng_sitemap_xsl_override'      => get_option( 'wplng_sitemap_xsl_override' ),
+			'wplng_translate_search'          => get_option( 'wplng_translate_search' ),
+			'wplng_browser_language_redirect' => get_option( 'wplng_browser_language_redirect', 'disable' ),
+		);
+
+		foreach ( $pro_options as $name => $value ) {
+			echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"/>';
+		}
+	}
 
 	// ------------------------------------------------------------------------
 	// Feature part: SEO
@@ -437,7 +453,7 @@ function wplng_settings_part_features() {
 	</div>
 
 	<fieldset>
-		<input type="checkbox" id="wplng_sitemap_xml" name="wplng_sitemap_xml" value="1" <?php checked( 1, get_option( 'wplng_sitemap_xml', 1 ), true ); ?>/>
+		<input type="checkbox" id="wplng_sitemap_xml" name="wplng_sitemap_xml" value="1" <?php checked( 1, $pro_is_enable && get_option( 'wplng_sitemap_xml', 1 ), true ); ?> <?php disabled( false, $pro_is_enable, true ); ?>/>
 		<label for="wplng_sitemap_xml">PRO - <?php esc_html_e( 'Enable multilingual XML Sitemap', 'wplingua' ); ?></label> 
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-sitemap-xml"></span>
 	</fieldset>
@@ -452,7 +468,7 @@ function wplng_settings_part_features() {
 	</div>
 
 	<fieldset>
-		<input type="checkbox" id="wplng_sitemap_xsl_override" name="wplng_sitemap_xsl_override" value="1" <?php checked( 1, get_option( 'wplng_sitemap_xsl_override', false ), true ); ?>/>
+		<input type="checkbox" id="wplng_sitemap_xsl_override" name="wplng_sitemap_xsl_override" value="1" <?php checked( 1, $pro_is_enable && get_option( 'wplng_sitemap_xsl_override', false ), true ); ?> <?php disabled( false, $pro_is_enable, true ); ?>/>
 		<label for="wplng_sitemap_xsl_override">PRO - <?php esc_html_e( 'Use wpLingua design for XML Sitemap', 'wplingua' ); ?></label> 
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-sitemap-xsl"></span>
 	</fieldset>
@@ -497,7 +513,7 @@ function wplng_settings_part_features() {
 	</div>
 
 	<fieldset>
-		<input type="checkbox" id="wplng_translate_search" name="wplng_translate_search" value="1" <?php checked( 1, get_option( 'wplng_translate_search' ) && in_array( 'search', $api_features ), true ); ?>  <?php disabled( false, in_array( 'search', $api_features ), true ); ?>/>
+		<input type="checkbox" id="wplng_translate_search" name="wplng_translate_search" value="1" <?php checked( 1, $search_is_allow && get_option( 'wplng_translate_search' ), true ); ?> <?php disabled( false, $search_is_allow, true ); ?>/>
 		<label for="wplng_translate_search">PRO - <?php esc_html_e( 'Search from translated languages', 'wplingua' ); ?></label> 
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-search"></span>
 	</fieldset>
@@ -516,7 +532,7 @@ function wplng_settings_part_features() {
 	</div>
 
 	<fieldset>
-		<input type="checkbox" id="wplng_browser_language_redirect_checkbox" name="wplng_browser_language_redirect_checkbox" value="1"/> 
+		<input type="checkbox" id="wplng_browser_language_redirect_checkbox" name="wplng_browser_language_redirect_checkbox" value="1" <?php disabled( false, $pro_is_enable, true ); ?>/> 
 		<label for="wplng_browser_language_redirect_checkbox">PRO - <?php esc_html_e( 'Enable redirection based on the web browser\'s language', 'wplingua' ); ?></label> 
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-browser-language-redirect"></span>
 
@@ -534,14 +550,16 @@ function wplng_settings_part_features() {
 		</div>
 	</fieldset>
 
-	<fieldset id="wplng-browser-language-fieldset">
+	<fieldset id="wplng-browser-language-fieldset" <?php disabled( false, $pro_is_enable, true ); ?>>
 		<?php
 
 		$wbrowser_language_redirect = get_option( 'wplng_browser_language_redirect', 'disable' );
 
-		if ( $wbrowser_language_redirect !== 'disable'
-			&& $wbrowser_language_redirect !== 'js_only'
-			&& $wbrowser_language_redirect !== 'php_js'
+		if ( ! $pro_is_enable
+			|| ( $wbrowser_language_redirect !== 'disable'
+				&& $wbrowser_language_redirect !== 'js_only'
+				&& $wbrowser_language_redirect !== 'php_js'
+			)
 		) {
 			$wbrowser_language_redirect = 'disable';
 		}

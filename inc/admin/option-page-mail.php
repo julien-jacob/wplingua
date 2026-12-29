@@ -13,12 +13,12 @@ if ( ! defined( 'WPINC' ) ) {
  */
 function wplng_option_page_mail() {
 
-	$data = wplng_get_api_data();
+	$pro_is_enable = function_exists( 'wplngpro_is_enable' ) && wplngpro_is_enable();
 
 	$checkbox_mail_enable_attr = 'value="1" disabled';
 	$textarea_enable_attr      = ' disabled';
 
-	if ( $data['status'] !== 'FREE' ) {
+	if ( $pro_is_enable ) {
 		$checkbox_mail_enable_attr = checked(
 			1,
 			get_option( 'wplng_mail_enable' ),
@@ -90,6 +90,19 @@ function wplng_option_page_mail() {
 			<?php
 			settings_fields( 'wplng_mail' );
 			do_settings_sections( 'wplng_mail' );
+
+			// Disabled fields are not submitted: send the saved values to keep them
+			if ( ! $pro_is_enable ) {
+				$pro_options = array(
+					'wplng_mail_enable'          => get_option( 'wplng_mail_enable' ),
+					'wplng_mail_exclude_address' => $mail_exclude_address,
+					'wplng_mail_exclude_url'     => $mail_exclude_url,
+				);
+
+				foreach ( $pro_options as $name => $value ) {
+					echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"/>';
+				}
+			}
 			?>
 			<table class="form-table wplng-form-table">
 				<tr>
