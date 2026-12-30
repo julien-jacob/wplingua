@@ -82,7 +82,7 @@ function wplng_dom_load_overload( $dom, $args ) {
 		$html .= '<span id="wplng-overloaded-text-desktop">';
 		$html .= esc_html__( 'Translation API overloaded. Retry in a few minutes or ', 'wplingua' );
 		$html .= '<a href="https://wplingua.com/pricing/" target="_blank" rel="noopener noreferrer">';
-		$html .= esc_html__( 'upgrade your API key', 'wplingua' );
+		$html .= esc_html__( 'upgrade your wpLingua plan', 'wplingua' );
 		$html .= '</a>';
 		$html .= esc_html__( ' to get priority API access.', 'wplingua' );
 		$html .= '</span>';

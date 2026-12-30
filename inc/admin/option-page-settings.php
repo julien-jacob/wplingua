@@ -399,13 +399,7 @@ function wplng_settings_part_languages_target() {
 		?>
 		</p>
 
-		<hr>
-
-		<p>
-			<a href="https://wplingua.com/pricing/" target="_blank" rel="noopener noreferrer">
-				<?php esc_html_e( 'wplingua.com : Upgrade your API key', 'wplingua' ); ?>
-			</a>
-		</p>
+		<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 	</div>
 	<?php
 }
@@ -465,6 +459,7 @@ function wplng_settings_part_features() {
 		<p><?php esc_html_e( 'This greatly improves SEO visibility, ensuring that search engines can easily find and index your content in every language.', 'wplingua' ); ?></p>
 		<hr>
 		<p><?php esc_html_e( 'wpLingua uses a universal method that intercepts and extends sitemap. It works with the native WordPress sitemap and with popular SEO plugins such as Yoast SEO, Rank Math, All in One SEO, SEOPress, etc.', 'wplingua' ); ?></p>
+		<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 	</div>
 
 	<fieldset>
@@ -480,6 +475,7 @@ function wplng_settings_part_features() {
 		<hr>
 		<p><?php esc_html_e( 'Note: This only affects how the sitemap is displayed in your browser. The actual XML data sent to search engines remains unchanged and fully compatible with all SEO standards.', 'wplingua' ); ?></p>
 		<p><?php esc_html_e( 'This option has no effect when using All In One SEO, as this plugin handles the display of translated links itself.', 'wplingua' ); ?></p>
+		<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 	</div>
 	<br>
 	
@@ -507,12 +503,7 @@ function wplng_settings_part_features() {
 		<hr>
 		<p><?php esc_html_e( 'If you use WooCommerce without the wpLingua PRO plugin, which handles this compatibility, many WooCommerce texts will not be detected and many WooCommerce features will not be supported.', 'wplingua' ); ?></p>
 		<p><?php esc_html_e( 'You can also choose to exclude the URLs related to your online store from translation, in the exclusion options.', 'wplingua' ); ?></p>
-		<hr>
-		<p>
-			<a href="https://wplingua.com/pricing/" target="_blank" rel="noopener noreferrer">
-				<?php esc_html_e( 'wplingua.com : Upgrade your API key', 'wplingua' ); ?>
-			</a>
-		</p>
+		<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 	</div>
 
 	<fieldset>
@@ -525,12 +516,7 @@ function wplng_settings_part_features() {
 		<p><?php esc_html_e( 'Enable visitors to search on your website in their own language.', 'wplingua' ); ?></p>
 		<hr>
 		<p><?php esc_html_e( 'Example: if your website is translated from English to French and you have a post named "Hello". When a French visitor searches for the term "Bonjour" on the website, this feature will translate it on the fly to "Hello" before launching the search. This will allow WordPress to find the post named "Hello" when your visitor has searched for "Bonjour".', 'wplingua' ); ?></p>
-		<hr>
-		<p>
-			<a href="https://wplingua.com/pricing/" target="_blank" rel="noopener noreferrer">
-				<?php esc_html_e( 'wplingua.com : Upgrade your API key', 'wplingua' ); ?>
-			</a>
-		</p>
+		<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 		
 	</div>
 
@@ -550,6 +536,7 @@ function wplng_settings_part_features() {
 			<hr>
 			<p><strong><?php esc_html_e( 'PHP and JS:', 'wplingua' ); ?></strong></p>
 			<p><?php esc_html_e( 'The redirect is performed server-side with PHP, which makes it faster and more seamless for visitors. In addition, a cookie is set via JavaScript to remember the user’s preferred language for future visits. While this provides the smoothest experience, it can sometimes conflict with caching systems (static pages, CDN, aggressive cache settings) and may cause incorrect redirects in certain setups.', 'wplingua' ); ?></p>
+			<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 		</div>
 	</fieldset>
 
@@ -671,12 +658,7 @@ function wplng_settings_part_api_key() {
 			<p>
 				<?php esc_html_e( 'A wpLingua API key consists of 42 characters (uppercase, lowercase and numbers). It is emailed to you when you request it using the form provided when you install the plugin. You must keep this key secret and only communicate it to wplingua.com services.', 'wplingua' ); ?>
 			</p>
-			<hr>
-			<p>
-				<a href="https://wplingua.com/pricing/" target="_blank" rel="noopener noreferrer">
-					<?php esc_html_e( 'wplingua.com : Upgrade your API key', 'wplingua' ); ?>
-				</a>
-			</p>
+			<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 		</div>
 
 		<hr>

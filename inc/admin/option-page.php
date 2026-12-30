@@ -881,12 +881,64 @@ function wplng_admin_notice_incompatible_plain_permalink() {
 
 
 /**
+ * Get the link inviting the user to upgrade the plan, download the PRO plugin
+ * or activate it, depending on the current situation.
+ *
+ * @param string $before HTML before the link.
+ * @param string $after  HTML after the link.
+ * @param string $class  CSS classes of the link.
+ * @return string The HTML, or '' if there is nothing to invite the user to do.
+ */
+function wplng_get_pro_link( $before = '', $after = '', $class = '' ) {
+
+	$data       = wplng_get_api_data();
+	$pro_plugin = 'wplingua-pro/wplingua-pro.php';
+	$target     = ' target="_blank" rel="noopener noreferrer"';
+
+	if ( empty( $data['plan'] ) || $data['plan'] === 'FREE' ) {
+
+		$url  = 'https://wplingua.com/pricing/';
+		$text = __( 'Upgrade your wpLingua plan', 'wplingua' );
+
+	} elseif ( defined( 'WPLNGPRO_PLUGIN_VERSION' ) ) {
+
+		return '';
+
+	} elseif ( file_exists( WP_PLUGIN_DIR . '/' . $pro_plugin ) ) {
+
+		if ( ! current_user_can( 'activate_plugin', $pro_plugin ) ) {
+			return '';
+		}
+
+		$url    = wp_nonce_url(
+			admin_url( 'plugins.php?action=activate&plugin=' . urlencode( $pro_plugin ) ),
+			'activate-plugin_' . $pro_plugin
+		);
+		$text   = __( 'Activate wpLingua PRO plugin', 'wplingua' );
+		$target = '';
+
+	} else {
+
+		$url  = 'https://wplingua.com/download/#pro';
+		$text = __( 'Download wpLingua PRO plugin', 'wplingua' );
+	}
+
+	$link  = '<a href="' . esc_url( $url ) . '"' . $target;
+	$link .= ' class="' . esc_attr( $class ) . '">';
+	$link .= esc_html( $text );
+	$link .= '</a>';
+
+	return $before . $link . $after;
+}
+
+
+/**
  * Display a notice related to the PRO plan on wpLingua admin pages
  * - Only for non free users (STARTER or PREMIUM plans)
  * - Only on wpLingua admin pages
  * - If the plan has expired: display an error notice inviting to renew it
  * - Otherwise, if the PRO plugin is not active: display a warning notice
- *   inviting to download and install it
+ *   inviting to download or activate it
  *
  * @return void Outputs the admin notice if applicable, or nothing otherwise.
  */
@@ -967,19 +1019,10 @@ function wplng_admin_notice_pro() {
 			$html .= esc_html__( 'Extend wpLingua with additional features and advanced translation capabilities.', 'wplingua' );
 			$html .= '</p>';
 			$html .= '<p>';
-			$html .= esc_html__( 'Download and install wpLingua PRO to access the features included with your wpLingua plan.', 'wplingua' );
+			$html .= esc_html__( 'The features included with your wpLingua plan require the wpLingua PRO plugin.', 'wplingua' );
 			$html .= '</p>';
 			$html .= '</div>';
-			$html .= '<p>';
-			$html .= '<a';
-			$html .= ' href="https://wplingua.com/download/#pro"';
-			$html .= ' target="_blank"';
-			$html .= ' rel="noopener noreferrer"';
-			$html .= ' class="button button-primary"';
-			$html .= '>';
-			$html .= esc_html__( 'wpLingua.com : Download PRO plugin', 'wplingua' );
-			$html .= '</a>';
-			$html .= '</p>';
+			$html .= wplng_get_pro_link( '<p>', '</p>', 'button button-primary' );
 
 			$html .= '</div>'; // End .notice
 

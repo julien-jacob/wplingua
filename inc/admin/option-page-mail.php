@@ -126,10 +126,7 @@ function wplng_option_page_mail() {
 							<hr>
 							<p><?php esc_html_e( 'This feature requires a STARTER or PREMIUM plan and the wpLingua PRO plugin to be installed and activated.', 'wplingua' ); ?></p>
 
-							<ul>
-								<li><a href="https://wplingua.com/pricing/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'wplingua.com : Upgrade your API key', 'wplingua' ); ?></a></li>
-								<li><a href="https://wplingua.com/download/#pro" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'wpLingua.com : Download PRO plugin', 'wplingua' ); ?></a></li>
-							</ul>
+							<?php echo wplng_get_pro_link( '<p>', '</p>' ); ?>
 						</div>
 
 						<hr>
