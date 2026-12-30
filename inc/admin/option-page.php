@@ -578,23 +578,27 @@ function wplng_get_incompatible_plugins() {
 	 */
 
 	$incompatible_list = array(
-		'Automatic Translator'      => 'auto-translate/auto-translate.php',
 		'Autoglot'                  => 'autoglot/autoglot.php',
+		'Automatic Translator'      => 'auto-translate/auto-translate.php',
 		'clonable'                  => 'clonable/clonable-wp.php',
 		'ConveyThis Translate'      => 'conveythis-translate/index.php',
 		'Falang'                    => 'falang/falang.php',
 		'Google Translator'         => 'google-language-translator/google-language-translator.php',
 		'Google Website Translator' => 'google-website-translator/google-website-translator.php',
 		'Gtranslate'                => 'gtranslate/gtranslate.php',
+		'Linguator'                 => 'translate-words/translate-wp-words.php',
 		'linguise'                  => 'linguise/linguise.php',
-		'Lokalise'                  => 'lokalise/lokalise.php',
 		'localizejs'                => 'localizejs/localizejs.php',
+		'Lokalise'                  => 'lokalise/lokalise.php',
 		'Multilanguage'             => 'multilanguage/multilanguage.php',
 		'Polylang'                  => 'polylang/polylang.php',
+		'Translate Rocket'          => 'translate-rocket/translate-rocket.php',
+		'Translate WP'              => 'translate/translatewp.php',
 		'TranslatePress'            => 'translatepress-multilingual/index.php',
+		'Universally'               => 'universally-language-translation-multilingual-tool/universally.php',
 		'WEGLOT'                    => 'weglot/weglot.php',
-		'WPML'                      => 'sitepress-multilingual-cms/sitepress.php',
 		'WP Multilang'              => 'wp-multilang/wp-multilang.php',
+		'WPML'                      => 'sitepress-multilingual-cms/sitepress.php',
 	);
 
 	$incompatible_detected = array();
