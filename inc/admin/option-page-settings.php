@@ -356,6 +356,7 @@ function wplng_settings_part_languages_target() {
 					<p><strong><?php esc_html_e( 'Custom flag URL for this language: ', 'wplingua' ); ?></strong></p>
 					[INPUT]
 				</div>
+				<br>
 				<hr>
 				<fieldset>
 					[PRIVATE_INPUT]<label for="wplng-language-private-[LANG]"><strong><?php esc_html_e( 'Make this language private', 'wplingua' ); ?></strong></label>
