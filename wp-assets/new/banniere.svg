@@ -1,51 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1544" height="500" viewBox="0 0 1544 500">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1544" height="500" viewBox="0 0 1544 500">
 <defs>
  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#122344"/><stop offset="1" stop-color="#29215a"/></linearGradient>
  <linearGradient id="mint" x2="1" y2="1"><stop stop-color="#40e7cf"/><stop offset="1" stop-color="#84f2bb"/></linearGradient>
- <linearGradient id="violet" x2="1" y2="1"><stop stop-color="#c5a5ff"/><stop offset="1" stop-color="#9676ff"/></linearGradient>
+ <linearGradient id="card" x2="1" y2="1"><stop stop-color="#384777"/><stop offset="1" stop-color="#40366f"/></linearGradient>
 </defs>
 <rect width="1544" height="500" fill="url(#bg)"/>
-<!-- The left side is intentionally quiet for the WordPress directory icon. -->
 <g fill="none" stroke="#9e9bea" stroke-opacity=".15" stroke-width="2">
  <path d="M-70 45C110 13 207 73 286 183S371 395 478 510"/>
  <path d="M-70 72C103 43 192 93 267 198S355 411 448 510"/>
  <path d="M-70 99C98 73 178 113 249 214S335 426 420 510"/>
  <path d="M-70 127C88 102 161 134 231 233S315 442 392 510"/>
- <path d="M1050 510C1160 465 1160 310 1260 212S1430 58 1570 70"/>
- <path d="M1092 510C1193 462 1193 328 1280 238S1444 85 1570 100"/>
- <path d="M1138 510C1227 464 1226 347 1302 264S1464 114 1570 132"/>
- <path d="M1180 510C1257 466 1256 365 1328 294S1480 143 1570 163"/>
+ <path d="M1020 510C1130 465 1110 310 1230 212S1430 58 1570 70"/>
+ <path d="M1062 510C1173 462 1143 328 1250 238S1444 85 1570 100"/>
+ <path d="M1108 510C1207 464 1176 347 1272 264S1464 114 1570 132"/>
+ <path d="M1150 510C1237 466 1206 365 1298 294S1480 143 1570 163"/>
 </g>
-<g transform="translate(0 50)" font-family="Noto Sans, sans-serif">
- <text x="400" y="115" font-size="54" font-weight="800" letter-spacing="-2" fill="#f3f1ff">Make your WordPress site</text>
- <text x="400" y="179" font-size="54" font-weight="800" letter-spacing="-2" fill="#7af0ce">multilingual automatically</text>
- <rect x="400" y="218" width="252" height="50" rx="25" fill="url(#mint)"/>
- <text x="424" y="251" font-size="26" font-weight="700" fill="#142544">1 language free</text>
- <text x="680" y="251" font-size="27" font-weight="600" fill="#e1dcff">Unlimited words</text>
- <g fill="#b9c4e1" font-size="27" font-weight="500">
-  <path d="M403 311l8 8 15-17" fill="none" stroke="#76eaca" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="440" y="320">Visual editing</text>
-  <path d="M676 311l8 8 15-17" fill="none" stroke="#b49cff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="713" y="320">SEO-friendly</text>
- </g>
+<g font-family="Noto Sans, sans-serif">
+ <text x="400" y="160" font-size="61" font-weight="800" letter-spacing="-2.2" fill="#f3f1ff">1 language free.</text>
+ <text x="400" y="230" font-size="61" font-weight="800" letter-spacing="-2.2" fill="#7af0ce">Unlimited words.</text>
+ <text x="400" y="302" font-size="32" font-weight="600" fill="#f3f1ff">Automatically translate your WordPress site.</text>
+ <path d="M402 357l9 9 17-19" fill="none" stroke="#76eaca" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="442" y="367" font-size="27" font-weight="500" fill="#b9c4e1">Easy editing</text>
+ <path d="M640 357l9 9 17-19" fill="none" stroke="#b49cff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="680" y="367" font-size="27" font-weight="500" fill="#b9c4e1">SEO-friendly</text>
 </g>
-<!-- Translation editor illustration -->
-<g transform="translate(0 50)">
-<g transform="translate(1160 79) rotate(-5 140 65)">
- <rect x="0" y="0" width="270" height="112" rx="20" fill="#233962" stroke="#547191" stroke-width="2"/>
- <circle cx="27" cy="27" r="6" fill="#73eaca"/>
- <text x="43" y="34" font-family="Noto Sans, sans-serif" font-size="19" font-weight="700" fill="#a9f3dd">EN</text>
- <text x="24" y="80" font-family="Noto Sans, sans-serif" font-size="30" font-weight="700" fill="#f3f1ff">Hello</text>
+
+<g transform="translate(1137 66) rotate(-4 140 48)">
+ <rect x="0" y="4" width="300" height="94" rx="20" fill="#101b38" opacity=".35"/>
+ <rect width="300" height="94" rx="20" fill="url(#card)" stroke="#756aa5" stroke-width="1.5"/>
+ <image x="16" y="18" width="58" height="58" xlink:href="data:image/png;base64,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"/>
+ <text x="91" y="34" font-family="Noto Sans, sans-serif" font-size="17" font-weight="700" fill="#bdb5f5">EN</text>
+ <text x="90" y="69" font-family="Noto Sans, sans-serif" font-size="29" font-weight="700" fill="#f3f1ff">Hello</text>
 </g>
-<g transform="translate(1203 216) rotate(4 140 65)">
- <rect x="0" y="0" width="270" height="112" rx="20" fill="url(#violet)" stroke="#d4c3ff" stroke-width="2"/>
- <circle cx="27" cy="27" r="6" fill="#392568"/>
- <text x="43" y="34" font-family="Noto Sans, sans-serif" font-size="19" font-weight="700" fill="#382767">FR</text>
- <text x="24" y="80" font-family="Noto Sans, sans-serif" font-size="30" font-weight="700" fill="#251c50">Bonjour</text>
- <g transform="translate(217 59)" fill="none" stroke="#30205d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M0 19L3 10 17 -4 23 2 9 16Z M14 -1L20 5"/>
- </g>
+<g transform="translate(1185 196) rotate(3 140 48)">
+ <rect x="0" y="4" width="300" height="94" rx="20" fill="#101b38" opacity=".35"/>
+ <rect width="300" height="94" rx="20" fill="url(#card)" stroke="#756aa5" stroke-width="1.5"/>
+ <image x="16" y="18" width="58" height="58" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAABGlBMVEUAAAAGUIYNVIvjIiwIUYUHT4TdIyzoJzENVIviJS729vYNVIoLU4nnJTDhIycASoDTIyzoJzIITYIGS4DaHykNU4vlJS/iJC4JUIcLVIzjJjDfJC7oJzLg4ODjJTD19fXaICoITYIMU4nf39/oKDEPVo7ZHyng4ODg4OAHS4HWHifqKDLk5OT29vYHTIHoJjEPVY3aHyng4OD19fXkJi/h4eHjJi729vbbICr09PTf39/dHSjqLDPu7u7b29v29vb29vbkJjDiJS8GS4DnJTDpKTQOV47mJzH19fXy8vIOVYwLUYcOVYrhIy7q6urt7e3w8PAITYPoJzINU4nkJjDdIizj4+Pm5ub29vbaHynl5eXg4OAFS3/XHShGDw03AAAAR3RSTlMAG8gbRBFBxvHHxa58Rg4GBfvQxsO4tqtdSvr68fDw7+/u5eTT0tHIw7SwrqinnJuZmYB+fHd2dF5GRhYRDw7l5OPjrWBdWMH0S8oAAAIXSURBVFjDzZdnX8IwEIcrVUAQBEFw77333rOcKBoHKvL9v4b8WsD0ciFpfMNzvL2Hfy8didW+nB5ur8bOxx1n/CK2un14Gqy7Yz/mfPpwYvu2dvtgP3wSpHMJrfbOEAApYIxF1IqOOIBUUGNZcSF3UXBxCJjLyI0lp3cDQCGosZ6S9XeFQEfAIieSy58FPQGbOSb/fxYUAs5AZOgNgU9QEIpxRMQ5bACoEvCs4/4BAGUCH7dogFEIloCN2D5BHIIK2LLv/gdEgeAeEeYEIVHg4BIEERRAnUAeoR+0EmByzSWAIkYrQbqxED1FTQFmrzFCbQE9xq6iqSCd9N6h+gJMojkCzDMBIdjxbmNKUMBFCvLeDM0TdLuCKfMEl64g+ipCJXgTGXMFRXPBUAtBCZdU8P9LmDJPcOUt44NIieBRxFvGuLkg793K5oId72EyFyS8x9lYMJy00BTVAjxD2RCeCETBXuOlSglKuGqCd38N283XulmC3N+HRUuAEzxy37a+FwQleEd08x9XQlDGPywIWxyLwRPk/RuMSSwo40KCCRttcYImOLAQaz5BmeCLZ1Pc5mWCCLIpYqPZpy+YS+JubPgm4PqPJZvtjJ4gm5Ru99d+6nwQVOtspiw5A5MqwcSB4shz3VqwZKsPXRm5IBvWO7ct/lQIqkth/YPn7gJuX9i1rUCcHW2tzE+PViqj0/MrW0dnVtvyC7SvWESkxqCDAAAAAElFTkSuQmCC"/>
+ <text x="91" y="34" font-family="Noto Sans, sans-serif" font-size="17" font-weight="700" fill="#bdb5f5">FR</text>
+ <text x="90" y="69" font-family="Noto Sans, sans-serif" font-size="29" font-weight="700" fill="#f3f1ff">Bonjour</text>
 </g>
-<path d="M1321 193l8 8 8-8" fill="none" stroke="#78eacb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</svg>
+<g transform="translate(1149 326) rotate(-3 140 48)">
+ <rect x="0" y="4" width="300" height="94" rx="20" fill="#101b38" opacity=".35"/>
+ <rect width="300" height="94" rx="20" fill="url(#card)" stroke="#756aa5" stroke-width="1.5"/>
+ <image x="16" y="18" width="58" height="58" xlink:href="data:image/png;base64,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"/>
+ <text x="91" y="34" font-family="Noto Sans, sans-serif" font-size="17" font-weight="700" fill="#bdb5f5">PT</text>
+ <text x="90" y="69" font-family="Noto Sans, sans-serif" font-size="29" font-weight="700" fill="#f3f1ff">Olá</text>
+</g></svg>
