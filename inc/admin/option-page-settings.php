@@ -609,33 +609,6 @@ function wplng_settings_part_features() {
 
 
 /**
- * Print HTML subsection of Option page : wpLingua Settings - API feature
- *
- * @return void
- */
-function wplng_settings_part_features_api() {
-}
-
-
-/**
- * Print HTML subsection of Option page : wpLingua Settings - Plugin feature
- *
- * @return void
- */
-function wplng_settings_part_features_seo() {
-}
-
-
-/**
- * Print HTML subsection of Option page : wpLingua Settings - Plugin feature
- *
- * @return void
- */
-function wplng_settings_part_features_more() {
-}
-
-
-/**
  * Print HTML subsection of Option page : wpLingua Settings - API Key
  *
  * @return void
