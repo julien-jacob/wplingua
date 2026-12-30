@@ -207,6 +207,13 @@ body .wplng-form-table {
         border-radius: 3px;
     }
 
+    // Grey out the labels of the disabled fields
+    input[type="checkbox"]:disabled:not(:checked)+label,
+    fieldset:disabled label,
+    fieldset:has(textarea:disabled) label {
+        color: #949494;
+    }
+
     td {
 
         padding: 15px;
