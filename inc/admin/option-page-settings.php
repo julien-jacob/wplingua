@@ -497,13 +497,16 @@ function wplng_settings_part_features() {
 	<hr>
 
 	<fieldset>
-		<input type="checkbox" id="wplng_commercial_use" name="wplng_commercial_use" value="1" <?php checked( 1, in_array( 'commercial', $api_features ), true ); ?> disabled="disabled"/>
-		<label for="wplng_commercial_use">PRO - <?php esc_html_e( 'Use wpLingua on commercial website', 'wplingua' ); ?></label> 
+		<input type="checkbox" id="wplng_commercial_use" name="wplng_commercial_use" value="1" <?php checked( 1, $pro_is_enable, true ); ?> disabled="disabled"/>
+		<label for="wplng_commercial_use">PRO - <?php esc_html_e( 'Enable WooCommerce Compatibility', 'wplingua' ); ?></label> 
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-commercial"></span>
 	</fieldset>
 
 	<div class="wplng-help-box wplng-spacing-bottom" id="wplng-hb-feature-commercial">
-		<p><?php esc_html_e( 'Use of the free wpLingua API keys is reserved for personal blogs and non-profit websites; paid subscriptions are available for companies and commercial websites.', 'wplingua' ); ?></p>
+		<p><?php esc_html_e( 'The wpLingua PRO plugin, available with the STARTER and PREMIUM plans, adds compatibility with WooCommerce.', 'wplingua' ); ?></p>
+		<hr>
+		<p><?php esc_html_e( 'If you use WooCommerce without the wpLingua PRO plugin, which handles this compatibility, many WooCommerce texts will not be detected and many WooCommerce features will not be supported.', 'wplingua' ); ?></p>
+		<p><?php esc_html_e( 'You can also choose to exclude the URLs related to your online store from translation, in the exclusion options.', 'wplingua' ); ?></p>
 		<hr>
 		<p>
 			<a href="https://wplingua.com/pricing/" target="_blank" rel="noopener noreferrer">
