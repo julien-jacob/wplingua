@@ -80,11 +80,10 @@ function wplng_dom_load_overload( $dom, $args ) {
 
 		// Desktop text
 		$html .= '<span id="wplng-overloaded-text-desktop">';
-		$html .= esc_html__( 'Translation API overloaded. Retry in a few minutes or ', 'wplingua' );
+		$html .= esc_html__( 'Translation API overloaded. Retry in a few minutes or get priority API access: ', 'wplingua' );
 		$html .= '<a href="https://wplingua.com/pricing/" target="_blank" rel="noopener noreferrer">';
-		$html .= esc_html__( 'upgrade your wpLingua plan', 'wplingua' );
+		$html .= esc_html__( 'wpLingua.com: Upgrade your plan', 'wplingua' );
 		$html .= '</a>';
-		$html .= esc_html__( ' to get priority API access.', 'wplingua' );
 		$html .= '</span>';
 	} else {
 

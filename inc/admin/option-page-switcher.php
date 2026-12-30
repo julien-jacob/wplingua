@@ -379,7 +379,7 @@ function wplng_option_page_switcher() {
 							<hr>
 
 							<p>
-								<a href="https://wplingua.com/documentation/user/how-to-customize-the-language-switcher/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'More example on wplingua.com', 'wplingua' ); ?></a>
+								<a href="https://wplingua.com/documentation/user/how-to-customize-the-language-switcher/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'wpLingua.com: More examples', 'wplingua' ); ?></a>
 							</p>
 						</div>
 

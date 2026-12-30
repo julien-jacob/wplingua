@@ -898,7 +898,7 @@ function wplng_get_pro_link( $before = '', $after = '', $class = '' ) {
 	if ( empty( $data['plan'] ) || $data['plan'] === 'FREE' ) {
 
 		$url  = 'https://wplingua.com/pricing/';
-		$text = __( 'Upgrade your wpLingua plan', 'wplingua' );
+		$text = __( 'wpLingua.com: Upgrade your plan', 'wplingua' );
 
 	} elseif ( defined( 'WPLNGPRO_PLUGIN_VERSION' ) ) {
 
@@ -920,7 +920,7 @@ function wplng_get_pro_link( $before = '', $after = '', $class = '' ) {
 	} else {
 
 		$url  = 'https://wplingua.com/download/#pro';
-		$text = __( 'Download wpLingua PRO plugin', 'wplingua' );
+		$text = __( 'wpLingua.com: Download PRO plugin', 'wplingua' );
 	}
 
 	$link  = '<a href="' . esc_url( $url ) . '"' . $target;
@@ -995,7 +995,7 @@ function wplng_admin_notice_pro() {
 			$html .= ' rel="noopener noreferrer"';
 			$html .= ' class="button button-primary"';
 			$html .= '>';
-			$html .= esc_html__( 'wpLingua.com : Renew your plan', 'wplingua' );
+			$html .= esc_html__( 'wpLingua.com: Renew your plan', 'wplingua' );
 			$html .= '</a>';
 			$html .= '</p>';
 
