@@ -25,6 +25,10 @@ if ( ! defined( 'WPINC' ) ) {
  * - target  : A languages ID
  * - texts   : Array of untranslated texts of website
  *
+ * With wpLingua PRO, if DeepL or Google Translate is selected:
+ * - key-deepl            : DeepL API key
+ * - key-google-translate : Google Cloud Translation API key
+ *
  * ---------------------------------------------------
  * Data received if successful :
  * ---------------------------------------------------
@@ -136,14 +140,17 @@ function wplng_api_call_translate(
 			'method'    => 'POST',
 			'timeout'   => 99, // 1 min 29 s
 			'sslverify' => WPLNG_API_SSLVERIFY,
-			'body'      => array(
-				'request' => 'translate',
-				'api_key' => $api_key,
-				'version' => WPLNG_API_VERSION,
-				'context' => wplng_get_context(),
-				'source'  => $language_source_id,
-				'target'  => $language_target_id,
-				'texts'   => $json_texts,
+			'body'      => array_merge(
+				array(
+					'request' => 'translate',
+					'api_key' => $api_key,
+					'version' => WPLNG_API_VERSION,
+					'context' => wplng_get_context(),
+					'source'  => $language_source_id,
+					'target'  => $language_target_id,
+					'texts'   => $json_texts,
+				),
+				wplng_get_translation_engine_api_params()
 			),
 		)
 	);

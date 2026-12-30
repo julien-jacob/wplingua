@@ -256,7 +256,9 @@
 }
 
 #wplng-api-key-fake,
-#wplng_api_key {
+#wplng_api_key,
+.wplng-engine-key-fake,
+.wplng-engine-key-input {
     width: calc(100% - 52px);
     font-family: monospace;
 }
@@ -275,6 +277,8 @@
 
         #wplng-api-key-fake,
         #wplng_api_key,
+        .wplng-engine-key-fake,
+        .wplng-engine-key-input,
         #wplng_add_new_target_language {
             max-width: calc(100% - 52px);
             display: inline-block;

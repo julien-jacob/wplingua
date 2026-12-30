@@ -729,6 +729,30 @@ jQuery(document).ready(function ($) {
 
 
     /**
+     * Translation engine : Display the API key field of the selected engine
+     */
+
+    $("#wplng_translation_engine").on("change", function () {
+        let engine = $(this).val();
+        $(".wplng-engine-key").hide();
+        $(".wplng-engine-key[data-wplng-engine='" + engine + "']").show();
+    }).trigger("change");
+
+
+    /**
+     * Show / Hide DeepL and Google Translate API keys
+     */
+
+    $(".wplng-engine-key-show, .wplng-engine-key-hide").click(function () {
+        let container = $(this).closest(".wplng-engine-key");
+        let keyLength = container.find(".wplng-engine-key-input").val().length;
+
+        container.find(".wplng-engine-key-fake").val("●".repeat(keyLength));
+        container.find(".wplng-engine-key-fake, .wplng-engine-key-input, .wplng-engine-key-show, .wplng-engine-key-hide").toggle();
+    });
+
+
+    /**
      * Confetti effect on first loading success
      */
     function wplngLaunchConfetti() {

@@ -84,6 +84,12 @@ function wplng_option_page_settings() {
 						<?php wplng_settings_part_api_key(); ?>
 					</td>
 				</tr>
+				<tr class="wplng-flex-container">
+					<th scope="row"><span class="dashicons dashicons-admin-generic"></span> <?php esc_html_e( 'Translation engine', 'wplingua' ); ?></th>
+					<td>
+						<?php wplng_settings_part_translation_engine(); ?>
+					</td>
+				</tr>
 				<tr class="wplng-tr-submit">
 					<th scope="row"><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Save', 'wplingua' ); ?></th>
 					<td>
@@ -704,4 +710,93 @@ function wplng_settings_part_api_key() {
 			echo '</div>'; // End .wplng-flex-row
 		}
 	}
+}
+
+
+/**
+ * Print HTML subsection of Option page : wpLingua Settings - Translation engine
+ *
+ * @return void
+ */
+function wplng_settings_part_translation_engine() {
+
+	$pro_is_enable = function_exists( 'wplngpro_is_enable' ) && wplngpro_is_enable();
+	$engines       = wplng_get_external_translation_engines();
+	$engine        = get_option( 'wplng_translation_engine' );
+
+	// Without wpLingua PRO, translations are made by wpLingua
+	if ( ! $pro_is_enable || ! isset( $engines[ $engine ] ) ) {
+		$engine = 'wplingua';
+	}
+
+	?>
+	<fieldset>
+		<p><label for="wplng_translation_engine"><strong><?php esc_html_e( 'Automatic translation engine: ', 'wplingua' ); ?></strong></label></p>
+
+		<hr>
+
+		<p>
+			<?php esc_html_e( 'The translation engine generates the automatic translations of your website.', 'wplingua' ); ?> 
+			<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-translation-engine"></span>
+		</p>
+
+		<div class="wplng-help-box" id="wplng-hb-translation-engine">
+			<p><?php esc_html_e( 'The wpLingua engine is included with your API key. With wpLingua PRO, you can use DeepL or Google Translate with your own API key: this usage is billed by DeepL or Google. Your key is sent to the wpLingua API, which calls the chosen service.', 'wplingua' ); ?></p>
+			<hr>
+			<p><?php esc_html_e( 'Only new translations use the selected engine. If your key is missing or cannot be used (refused, quota exceeded), or if the service is unavailable, the wpLingua engine translates instead.', 'wplingua' ); ?></p>
+			<hr>
+			<p><?php esc_html_e( 'A Google Translate key must not be restricted to websites (HTTP referrers), because it is used by the wpLingua servers.', 'wplingua' ); ?></p>
+			<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
+		</div>
+
+		<hr>
+
+		<?php // Without name, the field is not submitted and the saved engine is kept ?>
+		<select id="wplng_translation_engine" <?php echo $pro_is_enable ? 'name="wplng_translation_engine"' : ''; ?> class="wplng-width-full">
+			<option value="wplingua" <?php selected( $engine, 'wplingua' ); ?>>wpLingua</option>
+			<?php foreach ( $engines as $engine_id => $engine_data ) : ?>
+				<option value="<?php echo esc_attr( $engine_id ); ?>" <?php selected( $engine, $engine_id ); ?> <?php disabled( false, $pro_is_enable ); ?>>PRO - <?php echo esc_html( $engine_data['name'] ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</fieldset>
+	<?php
+
+	// The page is visible to editors, but the keys are only for administrators
+	if ( ! $pro_is_enable || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	foreach ( $engines as $engine_id => $engine_data ) :
+
+		$api_key = (string) get_option( $engine_data['option'] );
+
+		?>
+		<fieldset class="wplng-engine-key" data-wplng-engine="<?php echo esc_attr( $engine_id ); ?>" <?php echo $engine === $engine_id ? '' : 'style="display: none;"'; ?>>
+			<hr>
+			<p>
+				<label for="<?php echo esc_attr( $engine_data['option'] ); ?>">
+					<strong>
+						<?php
+						/* translators: %s: name of the translation service */
+						echo esc_html( sprintf( __( '%s API key: ', 'wplingua' ), $engine_data['name'] ) );
+						?>
+					</strong>
+				</label>
+			</p>
+
+			<input type="text" class="wplng-engine-key-fake" value="<?php echo esc_attr( str_repeat( '●', strlen( $api_key ) ) ); ?>" placeholder="<?php esc_attr_e( 'Click on the eye to enter your key', 'wplingua' ); ?>" disabled></input>
+
+			<input type="text" name="<?php echo esc_attr( $engine_data['option'] ); ?>" id="<?php echo esc_attr( $engine_data['option'] ); ?>" class="wplng-engine-key-input" value="<?php echo esc_attr( $api_key ); ?>" autocomplete="off" spellcheck="false" style="display: none;"></input>
+
+			<a class="button button-primary wplng-icon-button wplng-engine-key-show" href="javascript:void(0);" title="<?php esc_attr_e( 'Show API key', 'wplingua' ); ?>"><span class="dashicons dashicons-visibility"></span></a>
+
+			<a class="button button-primary wplng-icon-button wplng-engine-key-hide" href="javascript:void(0);" title="<?php esc_attr_e( 'Hide API key', 'wplingua' ); ?>" style="display: none;"><span class="dashicons dashicons-hidden"></span></a>
+
+			<?php if ( '' !== $api_key && ! preg_match( $engine_data['regex'], $api_key ) ) : ?>
+				<p style="color: #cc1818;"><?php esc_html_e( 'The format of this key is not valid: the wpLingua engine is used instead.', 'wplingua' ); ?></p>
+			<?php endif; ?>
+		</fieldset>
+		<?php
+
+	endforeach;
 }

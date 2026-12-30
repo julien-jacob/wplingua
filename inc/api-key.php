@@ -423,6 +423,60 @@ function wplng_set_api_overloaded() {
 
 
 /**
+ * Get the external translation engines, reserved to wpLingua PRO
+ *
+ * @return array By engine ID: name, option storing the API key,
+ *               API request parameter and API key format
+ */
+function wplng_get_external_translation_engines() {
+	return array(
+		'deepl'            => array(
+			'name'      => 'DeepL',
+			'option'    => 'wplng_api_key_deepl',
+			'api_param' => 'key-deepl',
+			'regex'     => '/^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}(?::fx)?$/D',
+		),
+		'google-translate' => array(
+			'name'      => 'Google Translate',
+			'option'    => 'wplng_api_key_google_translate',
+			'api_param' => 'key-google-translate',
+			'regex'     => '/^AIza[0-9A-Za-z_\-]{35}$/D',
+		),
+	);
+}
+
+
+/**
+ * Get the translation request parameter for the selected external engine
+ *
+ * The API refuses these parameters for FREE plans.
+ *
+ * @return array The API parameter and the key of the engine,
+ *               or an empty array to use the wpLingua engine
+ */
+function wplng_get_translation_engine_api_params() {
+
+	$engines = wplng_get_external_translation_engines();
+	$engine  = get_option( 'wplng_translation_engine' );
+
+	if ( ! isset( $engines[ $engine ] )
+		|| ! function_exists( 'wplngpro_is_enable' )
+		|| ! wplngpro_is_enable()
+	) {
+		return array();
+	}
+
+	$api_key = trim( (string) get_option( $engines[ $engine ]['option'] ) );
+
+	if ( '' === $api_key ) {
+		return array();
+	}
+
+	return array( $engines[ $engine ]['api_param'] => $api_key );
+}
+
+
+/**
  * Clear wpLingua API key data if wpLingua key is changed
  *
  * @param string $old_value JSON

@@ -129,6 +129,8 @@ The method used by wpLingua to translate website texts ensures compatibility wit
 ### ⚡️ The wpLingua API and plugin connectors ###
 The wpLingua plugin relies on our own wpLingua API, an integrated third-party service, to provide its machine translation functionality. The call to this Third Party Service (wpLingua API) is made when creating an API key from the plugin, during API key verification and when your website requests a new automatic translation (new texts discovered on a page web or request automatic translations from the translation edition). We invite you to consult our [Terms & Conditions page](https://wplingua.com/terms-and-conditions/) for more information.
 
+With wpLingua PRO, you can choose DeepL or Google Translate as translation engine. Your DeepL or Google Translate API key is then sent with the texts to the wpLingua API, which forwards the texts to [DeepL](https://www.deepl.com/pro-license) or [Google Cloud Translation](https://cloud.google.com/terms) with your key.
+
 **Keywords**: wpLingua, WP Lingua, WP-Lingua, Multilingual, Bilingual, Translation, Translate, Translated, Translator, Localization, Automatic translation, Machine translation, Translation connector, Languages, Language switcher, Language selector, API, SEO, Custom flags
 
 
@@ -172,7 +174,7 @@ Yes! If your website uses a block-based theme (like Twenty Twenty Five, Neve FSE
 To get more than one language, you need to opt for the Premium package, which gives you access to up to 25 translated languages.
 
 = Do I need a DeepL or Google Translate plan in addition to wpLingua? =
-No. Translations are managed by our API integrated in wpLingua. You do not need to purchase an additional plan.
+No. Translations are managed by our API integrated in wpLingua. You do not need to purchase an additional plan. If you prefer, wpLingua PRO also lets you use DeepL or Google Translate with your own API key.
 
 = Is wpLingua entirely free? =
 You can use wpLingua free of charge to translate your website into the language of your choice, provided your website is not intended for commercial use. If your website is for commercial use, or if you would like more languages translated, we invite you to choose a premium package.

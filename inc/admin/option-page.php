@@ -26,6 +26,28 @@ function wplng_register_settings() {
 	register_setting( 'wplng_settings', 'wplng_api_key' );
 	register_setting( 'wplng_settings', 'wplng_request_free_key' );
 
+	// Translation engine and its API keys
+	$engine_options = array_merge(
+		array( 'wplng_translation_engine' ),
+		array_column( wplng_get_external_translation_engines(), 'option' )
+	);
+
+	foreach ( $engine_options as $option ) {
+		register_setting(
+			'wplng_settings',
+			$option,
+			array(
+				// A field absent from the submitted form is received as null:
+				// keep its saved value (no wpLingua PRO, register form)
+				'sanitize_callback' => function ( $value ) use ( $option ) {
+					return null === $value
+						? get_option( $option, '' )
+						: sanitize_text_field( $value );
+				},
+			)
+		);
+	}
+
 	// Option page : Exclusions
 	register_setting( 'wplng_exclusions', 'wplng_excluded_selectors' );
 	register_setting( 'wplng_exclusions', 'wplng_excluded_url' );
