@@ -56,26 +56,6 @@ jQuery(document).ready(function ($) {
 
 
     /**
-     * Go to top button
-     */
-
-    function wplngToggleGoToTopButton() {
-        if ($("#wplng-modal-container").scrollTop() > 0) {
-            $("#wplng-scroll-to-top").fadeIn(400);
-        } else {
-            $("#wplng-scroll-to-top").fadeOut(400);
-        }
-    }
-
-    wplngToggleGoToTopButton();
-    $("#wplng-modal-container").scroll(wplngToggleGoToTopButton);
-
-    $("#wplng-scroll-to-top").click(function () {
-        $("#wplng-modal-container").animate({ scrollTop: 0 }, 800);
-    });
-
-
-    /**
      * Prepare all events and default value on translation editor
      */
 
@@ -452,6 +432,10 @@ jQuery(document).ready(function ($) {
                         modalItem.removeClass('wplng-is-review');
                     }
 
+                    if (modalItem.length) {
+                        wplngFilterSearch();
+                    }
+
                     // Hide the editor modal
                     wplngCloseEditorModal();
 
@@ -469,49 +453,55 @@ jQuery(document).ready(function ($) {
 
 
     /**
-     * Search
+     * Page translation list only. The visual editor shares this script.
      */
+    const list = $("#wplng-modal-items");
+    if (!list.length) {
+        return;
+    }
 
-    $("#wplng-filter-search, #wplng-filter-status").on('input', wplngFilterSearch);
+    const container = $("#wplng-modal-container");
+    const goToTop = $("#wplng-scroll-to-top");
+    container.on("scroll", function () {
+        goToTop.prop("hidden", this.scrollTop <= 0);
+    });
+    goToTop.on("click", function () {
+        container.scrollTop(0);
+    });
+
+    const activeLanguage = document.querySelector('#wplng-modal-list-switcher [aria-current="page"]');
+    if (activeLanguage && activeLanguage.parentElement.scrollWidth > activeLanguage.parentElement.clientWidth) {
+        activeLanguage.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    $("#wplng-modal-filter").on("input", function () {
+        container.scrollTop(0);
+    });
+    $("#wplng-filter-search, #wplng-filter-status").on("input", wplngFilterSearch);
+    wplngFilterSearch();
 
     function wplngFilterSearch() {
+        const status = $("#wplng-filter-status").val();
+        const searched = $("#wplng-filter-search").val().trim().toLowerCase();
+        const items = list.children(".wplng-modal-item");
+        let visible = 0;
 
-        let status = $("#wplng-filter-status").val();
-        let itemsVisible = false;
+        items.each(function () {
+            const item = $(this);
+            const itemStatus = item.hasClass("wplng-is-review") ? "reviewed" : "unreviewed";
+            const matchesStatus = status === "all" || status === itemStatus;
+            const matchesText = !searched ||
+                item.find(".wplng-source-text").text().toLowerCase().includes(searched) ||
+                item.find(".wplng-item-translation").text().toLowerCase().includes(searched);
 
-        let searched = $("#wplng-filter-search").val();
-        searched = searched.trim().toLowerCase();
-
-        $(".wplng-modal-item").each(function (key) {
-
-            let text_translation = $(this).find(".wplng-item-translation").html();
-            let text_source = $(this).find(".wplng-item-source").html();
-
-            text_translation = text_translation.toLowerCase();
-            text_source = text_source.toLowerCase();
-
-            let is_show_search = searched == "";
-            is_show_search = is_show_search || text_translation.indexOf(searched) >= 0;
-            is_show_search = is_show_search || text_source.indexOf(searched) >= 0;
-
-            let is_show_status = status == "all";
-            is_show_status = is_show_status || (status == "reviewed" && $(this).hasClass("wplng-is-review"));
-            is_show_status = is_show_status || (status == "unreviewed" && !$(this).hasClass("wplng-is-review"));
-
-            if (is_show_search && is_show_status) {
-                $(this).show();
-                itemsVisible = true;
-            } else {
-                $(this).hide();
+            this.hidden = !(matchesStatus && matchesText);
+            if (!this.hidden) {
+                visible++;
             }
         });
 
-        // Show or hide the "no items found" message
-        if (itemsVisible) {
-            $("#wplng-modal-no-item-found").hide();
-        } else {
-            $("#wplng-modal-no-item-found").show();
-        }
+        $("#wplng-list-count").text(visible === items.length ? visible : visible + " / " + items.length);
+        $("#wplng-modal-no-item-found").toggle(!visible);
     }
 
 
@@ -522,69 +512,22 @@ jQuery(document).ready(function ($) {
     $("#wplng-filter-order").on('input', wplngFilterOrdering);
 
     function wplngFilterOrdering() {
+        const order = $("#wplng-filter-order").val();
+        const items = list.children(".wplng-modal-item").get();
 
-        let order = $("#wplng-filter-order").val();
-        let items = [];
-        let html = "";
-
-        switch (order) {
-            case "alphabetical-sources":
-                items = wplngSortAlphabetical(
-                    ".wplng-modal-item",
-                    ".wplng-item-source"
-                );
-                break;
-
-            case "alphabetical-translations":
-                items = wplngSortAlphabetical(
-                    ".wplng-modal-item",
-                    ".wplng-item-translation"
-                );
-                break;
-
-            default: // occurrence
-                items = wplngSortNumber(
-                    ".wplng-modal-item",
-                    "data-wplng-order"
-                );
-                break;
+        if (order === "occurrence") {
+            items.sort((a, b) => a.dataset.wplngOrder - b.dataset.wplngOrder);
+        } else {
+            const selector = order === "alphabetical-sources" ? ".wplng-source-text" : ".wplng-item-translation";
+            items.sort((a, b) => {
+                const left = a.querySelector(selector).textContent;
+                const right = b.querySelector(selector).textContent;
+                return left < right ? -1 : left > right ? 1 : 0;
+            });
         }
 
-
-
-        items.each(function (key) {
-            html += $(this).prop('outerHTML');
-        });
-
-        $("#wplng-modal-items").html(html);
-
-        $("#wplng-modal-items").find(".wplng-edit-link[data-wplng-post]").click(wplngEdit);
-
-    }
-
-    function wplngSortAlphabetical(selectorParent, selectorText) {
-        return $($(selectorParent).toArray().sort(function (a, b) {
-
-            let aVal = $(a).find(selectorText).text();
-            let bVal = $(b).find(selectorText).text();
-
-            let returned = 0;
-            if (aVal < bVal) {
-                returned = -1;
-            } else if (aVal > bVal) {
-                returned = 1;
-            }
-
-            return returned;
-        }));
-    }
-
-    function wplngSortNumber(selectorParent, attrName) {
-        return $($(selectorParent).toArray().sort(function (a, b) {
-            let aVal = parseInt(a.getAttribute(attrName)),
-                bVal = parseInt(b.getAttribute(attrName));
-            return aVal - bVal;
-        }));
+        // Move the existing rows, retaining their edit handlers and the empty state.
+        list.append(items);
     }
 
 }); // End jQuery loaded event

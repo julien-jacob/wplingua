@@ -71,7 +71,7 @@ function wplng_register_assets() {
 			'wplingua-translation',
 			plugins_url() . '/wplingua/assets/js/admin/edit-translation.js',
 			array( 'jquery' ),
-			WPLNG_PLUGIN_VERSION
+			wplng_option_asset_version( 'assets/js/admin/edit-translation.js' )
 		);
 
 		wp_localize_script(

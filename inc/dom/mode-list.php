@@ -9,7 +9,8 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * Modify dom for the list mode
  *
- * @param array $translations
+ * @param object $dom
+ * @param array  $args
  * @return object $dom
  */
 function wplng_dom_mode_list( $dom, $args ) {
@@ -23,9 +24,11 @@ function wplng_dom_mode_list( $dom, $args ) {
 		return $dom;
 	}
 
-	/**
-	 * Add body class : wplingua-list
-	 */
+	$languages_target = wplng_get_languages_target();
+
+	if ( empty( $languages_target ) ) {
+		return $dom;
+	}
 
 	foreach ( $dom->find( 'body' ) as $element ) {
 		if ( ! empty( $element->class ) ) {
@@ -41,7 +44,7 @@ function wplng_dom_mode_list( $dom, $args ) {
 
 	$asset_url = add_query_arg(
 		'ver',
-		WPLNG_PLUGIN_VERSION,
+		wplng_option_asset_version( 'assets/css/list.css' ),
 		plugins_url() . '/wplingua/assets/css/list.css'
 	);
 
@@ -56,102 +59,29 @@ function wplng_dom_mode_list( $dom, $args ) {
 		$element->innertext = $element->innertext . $asset;
 	}
 
-	/**
-	 * Switcher
-	 */
+	$source = wplng_get_language_by_id( $args['language_source'] );
+	$target = wplng_get_language_by_id( $args['language_target'] );
 
-	$language_website    = wplng_get_language_by_id( $args['language_source'] );
-	$language_current_id = $args['language_target'];
-	$languages_target    = wplng_get_languages_target();
+	$language_label = static function ( $language ) {
+		$label = '<span class="wplng-list-language">';
+		if ( ! empty( $language['flag'] ) ) {
+			$label .= '<img src="' . esc_url( $language['flag'] ) . '" alt="">';
+		}
+		return $label . esc_html( $language['name'] ) . '</span>';
+	};
 
-	if ( empty( $languages_target ) ) {
-		return $dom;
-	}
-
-	$class = wplng_get_switcher_class(
-		array(
-			'theme' => 'grey-simple-smooth',
-			'style' => 'dropdown',
-			'flags' => 'rectangular',
-			'title' => 'name',
-		)
-	);
-
-	// Create the switcher HTML
-
-	$html_switcher  = '<div id="wplng-modal-list-switcher">';
-	$html_switcher .= '<div class="' . esc_attr( 'wplng-switcher ' . $class ) . '">';
-	$html_switcher .= '<div class="switcher-content">';
-
-	$html_switcher .= '<div class="wplng-languages">';
-
-	// Create link for each target languages
-	foreach ( $languages_target as $language_target ) {
-
-		$url = wplng_get_url_current_for_language( $language_target['id'] );
-
-		if ( $language_target['id'] === $language_current_id ) {
+	// Keep the target languages in the order configured in Settings.
+	$html_switcher = '<nav id="wplng-modal-list-switcher" aria-label="' . esc_attr__( 'Translated languages', 'wplingua' ) . '">';
+	foreach ( $languages_target as $language ) {
+		if ( $language['id'] === $target['id'] ) {
+			$html_switcher .= '<span aria-current="page">' . $language_label( $language ) . '</span>';
 			continue;
 		}
 
-		$html_switcher .= '<a';
-		$html_switcher .= ' class="wplng-language"';
-		$html_switcher .= ' href="' . esc_url( $url ) . '"';
-		$html_switcher .= '>';
-
-		if ( ! empty( $language_target['flag'] ) ) {
-			$html_switcher .= '<img';
-			$html_switcher .= ' src="' . esc_url( $language_target['flag'] ) . '"';
-			$html_switcher .= ' alt="' . esc_attr( $language_target['name'] ) . '"';
-			$html_switcher .= '>';
-		}
-
-		$html_switcher .= '<span class="language-name">';
-		$html_switcher .= esc_html( $language_target['name'] );
-		$html_switcher .= '</span>';
-
-		$html_switcher .= '</a>';
+		$url = add_query_arg( 'wplng-mode', 'list', wplng_get_url_current_for_language( $language['id'] ) );
+		$html_switcher .= '<a href="' . esc_url( $url ) . '">' . $language_label( $language ) . '</a>';
 	}
-
-	$html_switcher .= '</div>'; // End .wplng-languages
-
-	// Create link for current language
-	if ( $language_website['id'] !== $language_current_id ) {
-
-		foreach ( $languages_target as $language_target ) {
-
-			if ( $language_target['id'] !== $language_current_id ) {
-				continue;
-			}
-
-			$url = wplng_get_url_current_for_language( $language_target['id'] );
-
-			$html_switcher .= '<a';
-			$html_switcher .= ' class="wplng-language wplng-language-current"';
-			$html_switcher .= ' href="' . esc_url( $url ) . '"';
-			$html_switcher .= ' onclick="event.preventDefault();"';
-			$html_switcher .= '>';
-
-			if ( ! empty( $language_target['flag'] ) ) {
-				$html_switcher .= '<img';
-				$html_switcher .= ' src="' . esc_url( $language_target['flag'] ) . '"';
-				$html_switcher .= ' alt="' . esc_attr( $language_target['name'] ) . '"';
-				$html_switcher .= '>';
-			}
-
-			$html_switcher .= '<span class="language-name">';
-			$html_switcher .= esc_html( $language_target['name'] );
-			$html_switcher .= '</span>';
-
-			$html_switcher .= '</a>';
-
-			break;
-		}
-	}
-
-	$html_switcher .= '</div>'; // End .switcher-content
-	$html_switcher .= '</div>'; // End .wplng-switcher
-	$html_switcher .= '</div>'; // End #wplng-modal-list-switcher
+	$html_switcher .= '</nav>';
 
 	/**
 	 * Return button
@@ -161,9 +91,7 @@ function wplng_dom_mode_list( $dom, $args ) {
 	$return_button .= ' href="' . esc_url( $args['url_current'] ) . '"';
 	$return_button .= ' title="' . esc_attr__( 'Return on page', 'wplingua' ) . '"';
 	$return_button .= ' class="wplng-button-icon wplng-button-return"';
-	$return_button .= '>';
-	$return_button .= '<span class="dashicons dashicons-no"></span>';
-	$return_button .= '</a>';
+	$return_button .= ' aria-label="' . esc_attr__( 'Return on page', 'wplingua' ) . '"></a>';
 
 	/**
 	 * Filter : Search
@@ -171,10 +99,11 @@ function wplng_dom_mode_list( $dom, $args ) {
 
 	$filter_search  = '<div class="wplng-filter">';
 	$filter_search .= '<label for="wplng-filter-search">';
-	$filter_search .= '<span class="dashicons dashicons-search"></span> ';
 	$filter_search .= esc_html__( 'Search', 'wplingua' );
 	$filter_search .= '</label>';
-	$filter_search .= '<input type="text" id="wplng-filter-search">';
+	$filter_search .= '<div class="wplng-filter-input">';
+	$filter_search .= '<input type="search" id="wplng-filter-search" placeholder="' . esc_attr__( 'Search translations', 'wplingua' ) . '">';
+	$filter_search .= '</div>';
 	$filter_search .= '</div>'; // End .wplng-filter
 
 	/**
@@ -183,7 +112,6 @@ function wplng_dom_mode_list( $dom, $args ) {
 
 	$filter_status  = '<div class="wplng-filter">';
 	$filter_status .= '<label for="wplng-filter-status">';
-	$filter_status .= '<span class="dashicons dashicons-yes"></span> ';
 	$filter_status .= esc_html__( 'Status', 'wplingua' );
 	$filter_status .= '</label>';
 	$filter_status .= '<div class="wplng-filter-select">';
@@ -211,7 +139,6 @@ function wplng_dom_mode_list( $dom, $args ) {
 
 	$filter_order  = '<div class="wplng-filter">';
 	$filter_order .= '<label for="wplng-filter-order">';
-	$filter_order .= '<span class="dashicons dashicons-randomize"></span> ';
 	$filter_order .= esc_html__( 'Order', 'wplingua' );
 	$filter_order .= '</label>';
 	$filter_order .= '<div class="wplng-filter-select">';
@@ -238,37 +165,35 @@ function wplng_dom_mode_list( $dom, $args ) {
 	 */
 
 	$html  = '<div id="wplng-modal-container">';
-	$html .= '<div id="wplng-modal">';
-
-	/**
-	 * Modal header
-	 */
-
-	$html .= '<div id="wplng-modal-header">';
-
-	$html .= '<div id="wplng-modal-header-main">';
-
-	$html .= '<div id="wplng-modal-header-title">';
-	$html .= '<span class="dashicons dashicons-translation wplng-modal-header-icon"></span> ';
-	$html .= '<span id="wplng-modal-title-text">';
-	$html .= esc_html__( 'All translations on page', 'wplingua' );
-	$html .= '</span>'; // End #wplng-modal-title-text
-	$html .= '</div>'; // End #wplng-modal-title
-
-	$html .= '<div id="wplng-modal-header-control">';
-	$html .= $html_switcher;
+	$html .= '<div id="wplng-modal" role="region" aria-labelledby="wplng-modal-title-text">';
+	$html .= '<div class="wplng-list-hero">';
+	$html .= '<div class="wplng-list-heading">';
+	$html .= '<span class="wplng-list-brand">wpLingua</span>';
+	$html .= '<h1 id="wplng-modal-title-text">' . esc_html__( 'All translations on page', 'wplingua' ) . '</h1>';
+	$html .= '</div>';
+	$html .= '<output id="wplng-list-count" aria-label="' . esc_attr__( 'Translations', 'wplingua' ) . '"></output>';
 	$html .= $return_button;
-	$html .= '</div>'; // End #wplng-modal-header-control
+	$html .= '</div>';
 
-	$html .= '</div>'; // End #wplng-modal-header-main
-
+	$html .= $html_switcher;
+	$html .= '<div class="wplng-list-card">';
+	$html .= '<div class="wplng-list-toolbar">';
 	$html .= '<div id="wplng-modal-filter">';
 	$html .= $filter_search;
 	$html .= $filter_status;
 	$html .= $filter_order;
 	$html .= '</div>'; // End #wplng-modal-filter
 
-	$html .= '</div>'; // End #wplng-modal-header
+	$html .= '<div class="wplng-list-columns">';
+	$html .= $language_label( $source );
+	$html .= $language_label( $target );
+	$html .= '<span class="wplng-list-status">' . esc_html__( 'Status', 'wplingua' ) . '</span>';
+	$html .= '<button type="button" id="wplng-scroll-to-top" hidden';
+	$html .= ' title="' . esc_attr__( 'Go to top', 'wplingua' ) . '"';
+	$html .= ' aria-label="' . esc_attr__( 'Go to top', 'wplingua' ) . '">';
+	$html .= '</button>';
+	$html .= '</div>'; // End .wplng-list-columns
+	$html .= '</div>'; // End .wplng-list-toolbar
 
 	/**
 	 * Extract SEO title and description
@@ -330,9 +255,12 @@ function wplng_dom_mode_list( $dom, $args ) {
 	 * Make the Modal items
 	 */
 
+	$reviewed   = esc_attr__( 'Reviewed', 'wplingua' );
+	$unreviewed = esc_attr__( 'Unreviewed', 'wplingua' );
+
 	$html .= '<div id="wplng-modal-items">';
 
-	$html .= '<p id="wplng-modal-no-item-found" style="display: none;">';
+	$html .= '<p id="wplng-modal-no-item-found" role="status" style="display: none;">';
 	$html .= esc_html__( 'No translation found.', 'wplingua' );
 	$html .= '</p>'; // End #wplng-modal-no-item-found
 
@@ -356,48 +284,33 @@ function wplng_dom_mode_list( $dom, $args ) {
 		$html .= ' data-wplng-order="' . esc_attr( $key ) . '"';
 		$html .= '>';
 
+		$html .= '<div class="wplng-item-source" lang="' . esc_attr( $source['id'] ) . '" dir="' . esc_attr( $source['dir'] ) . '">';
 		if ( ! empty( $translation['tag'] ) ) {
-			$html .= '<div class="wplng-item-tag">';
-			$html .= esc_html( $translation['tag'] );
-			$html .= '</div>'; // End .wplng-item-tag
+			$html .= '<span class="wplng-item-tag">' . esc_html( $translation['tag'] ) . '</span>';
 		}
+		$html .= '<span class="wplng-source-text" id="wplng-source-' . esc_attr( $key ) . '">' . esc_html( $translation['source'] ) . '</span>';
+		$html .= '</div>';
 
-		$html .= '<div class="wplng-item-main">';
-
-		$html .= '<div class="wplng-item-text">';
-		$html .= '<div class="wplng-item-source">';
-		$html .= esc_html( $translation['source'] );
-		$html .= '</div>'; // End .wplng-item-source
-		$html .= '<div class="wplng-item-translation">';
+		$html .= '<div class="wplng-item-translation" lang="' . esc_attr( $target['id'] ) . '" dir="' . esc_attr( $target['dir'] ) . '">';
 		$html .= esc_html( $translation['translation'] );
-		$html .= '</div>'; // End .wplng-item-translation
-		$html .= '</div>'; // End .wplng-item-text
-		$html .= '<div class="wplng-item-edit">';
+		$html .= '</div>';
 
-		$html .= '<a';
+		$html .= '<div class="wplng-item-status" id="wplng-status-' . esc_attr( $key ) . '">';
+		$html .= '<span class="wplng-reviewed" role="img" aria-label="' . $reviewed . '" title="' . $reviewed . '"></span>';
+		$html .= '<span class="wplng-unreviewed" role="img" aria-label="' . $unreviewed . '" title="' . $unreviewed . '"></span>';
+		$html .= '</div>';
+
+		$html .= '<button type="button" class="wplng-button-icon wplng-edit-link"';
 		$html .= ' title="' . esc_attr__( 'Edit this translation', 'wplingua' ) . '"';
-		$html .= ' data-wplng-post="' . esc_attr( $translation['post_id'] ) . '"';
-		$html .= ' class="wplng-button-icon wplng-edit-link"';
-		$html .= '>';
-		$html .= '<span class="dashicons dashicons-edit"></span>';
-		$html .= '</a>';
-
-		$html .= '</div>'; // End .wplng-item-edit
-		$html .= '</div>'; // End .wplng-item-main
-		$html .= '</div>'; // ENd .wplng-modal-item
+		$html .= ' aria-label="' . esc_attr__( 'Edit this translation', 'wplingua' ) . '"';
+		$html .= ' aria-describedby="wplng-source-' . esc_attr( $key ) . ' wplng-status-' . esc_attr( $key ) . '"';
+		$html .= ' data-wplng-post="' . esc_attr( $translation['post_id'] ) . '"></button>';
+		$html .= '</div>'; // End .wplng-modal-item
 	}
 
 	$html .= '</div>'; // End #wplng-modal-items
+	$html .= '</div>'; // End .wplng-list-card
 	$html .= '</div>'; // End #wplng-modal
-
-	$html .= '<button';
-	$html .= ' id="wplng-scroll-to-top"';
-	$html .= ' title="' . esc_attr__( 'Go to top', 'wplingua' ) . '"';
-	$html .= ' style="display: none;"';
-	$html .= '>';
-	$html .= '<span class="dashicons dashicons-arrow-up-alt2"></span>';
-	$html .= '</button>';
-
 	$html .= '</div>'; // End #wplng-modal-container
 
 	/**
