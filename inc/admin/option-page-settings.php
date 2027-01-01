@@ -32,7 +32,11 @@ function wplng_option_page_settings() {
 			$is_first
 		);
 		?>
-		<form method="post" action="options.php" id="wplng-option-settings-form" <?php if ( $is_first ) : ?>style="display: none;"<?php endif; ?>>
+		<form method="post" action="options.php" id="wplng-option-settings-form" 
+		<?php
+		if ( $is_first ) :
+			?>
+			style="display: none;"<?php endif; ?>>
 			<?php
 			settings_fields( 'wplng_settings' );
 			do_settings_sections( 'wplng_settings' );
@@ -688,7 +692,7 @@ function wplng_settings_part_translation_engine() {
 
 	?>
 	<fieldset>
-		<p><label for="wplng_translation_engine"><strong><?php esc_html_e( 'Provider', 'wplingua' ); ?></strong></label> <span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-translation-engine"></span>
+		<p><label for="wplng_translation_engine"><strong><?php esc_html_e( 'Automatic translation provider', 'wplingua' ); ?></strong></label> <span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-translation-engine"></span>
 		</p>
 
 		<div class="wplng-help-box" id="wplng-hb-translation-engine">

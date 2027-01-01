@@ -406,7 +406,11 @@ function wplng_settings_header( $title, $description, $form_id = '', $show_menu 
 				<p><?php echo esc_html( $description ); ?></p>
 			</div>
 			<?php if ( '' !== $form_id ) : ?>
-				<button type="submit" form="<?php echo esc_attr( $form_id ); ?>" class="wplng-hero-save" <?php if ( $first_load ) : ?>style="display: none;"<?php endif; ?>>
+				<button type="submit" form="<?php echo esc_attr( $form_id ); ?>" class="wplng-hero-save" 
+				<?php
+				if ( $first_load ) :
+					?>
+					style="display: none;"<?php endif; ?>>
 					<?php echo wplng_settings_icon( 'check' ); ?>
 					<?php esc_html_e( 'Save changes', 'wplingua' ); ?>
 				</button>
@@ -553,11 +557,11 @@ function wplng_update_footer( $text ) {
 		$text .= '</a> ';
 		$text .= '<a href="https://github.com/julien-jacob/wplingua" target="_blank" rel="noopener noreferrer">';
 		$text .= 'GitHub';
-		$text .= '</a> <span>wpLingua ';
+		$text .= '</a> <span>wpLingua v';
 		$text .= esc_html( WPLNG_PLUGIN_VERSION ) . '</span>';
 
 		if ( defined( 'WPLNGPRO_PLUGIN_VERSION' ) ) {
-			$text .= ' <span>wpLingua PRO ';
+			$text .= ' <span>wpLingua PRO v';
 			$text .= esc_html( WPLNGPRO_PLUGIN_VERSION ) . '</span>';
 		}
 	}
