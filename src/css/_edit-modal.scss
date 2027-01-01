@@ -108,7 +108,8 @@ html:has(#wplng-modal-edit-container[open]) { overflow: hidden; }
 
         &::before {
             content: "";
-            flex: 0 0 18px;
+            flex: none;
+            width: 18px;
             height: 18px;
             mask: var(--edit-icon) center / contain no-repeat;
             background: currentColor;

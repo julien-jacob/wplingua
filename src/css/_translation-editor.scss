@@ -146,7 +146,8 @@
 
             &::before {
                 content: "";
-                flex: 0 0 16px;
+                flex: none;
+                width: 16px;
                 height: 16px;
                 mask: url("#{$icons}/refresh.svg") center / contain no-repeat;
                 background-color: currentColor;
