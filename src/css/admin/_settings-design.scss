@@ -57,7 +57,7 @@
     }
 
     @each $icon in vars.$icons {
-        .wplng-icon-#{$icon} { --wplng-icon: url("../../images/admin/#{$icon}.svg"); }
+        .wplng-icon-#{$icon} { --wplng-icon: url("../../images/icons/#{$icon}.svg"); }
     }
 
     @include controls.fields;
@@ -76,7 +76,7 @@
         border-radius: 17px;
         color: white;
         background:
-            url("../../images/admin/hero-lines.svg") right center / 38% 100% no-repeat,
+            url("../../images/icons/hero-lines.svg") right center / 38% 100% no-repeat,
             vars.$hero;
         box-shadow: vars.$hero-shadow;
         overflow-wrap: anywhere;
