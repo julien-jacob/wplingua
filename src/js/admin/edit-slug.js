@@ -17,10 +17,10 @@
 
 jQuery(document).ready(function ($) {
 
-    let wplngEditor = $("#wplng-slug-editor");
+    const wplngEditor = $("#wplng-slug-editor");
 
     /**
-     * Epand wpLingua sub-menu
+     * Expand wpLingua sub-menu
      */
 
     $("#toplevel_page_wplingua-settings")
@@ -32,211 +32,89 @@ jQuery(document).ready(function ($) {
         .addClass("wp-has-current-submenu");
 
     /**
-     * Prepare all events and default value on slug editor
+     * Slugs are single-line fields. Only actual edits should mark them as reviewed.
      */
-    function wplngUpdateEditorEvents() {
+    wplngEditor.find(".wplng-edit-language").each(function () {
+        const row = $(this);
+        const field = row.find(".wplng-slug-input");
+        const review = row.find(".wplng-mark-as-reviewed input");
+        const generate = row.find(".wplng-generate");
+        const spin = row.find(".wplng-generate-spin");
 
-        wplngIsUpdatePost = false;
-        wplngInputSignature = {
-            onload: wplngGetInputSignature(),
-            now: wplngGetInputSignature()
-        };
+        function updateStatus() {
+            const empty = !field.val().trim();
+            const reviewed = !empty && review.prop("checked");
+            row.toggleClass("wplng-status-ungenerated", empty)
+                .toggleClass("wplng-status-reviewed", reviewed)
+                .toggleClass("wplng-status-generated", !empty && !reviewed);
+        }
 
-        /**
-         * Review
-         */
-
-        wplngEditor.find('.wplng-mark-as-reviewed input[type="checkbox"]').change(function () {
-
-            let parentSelector = wplngEditor.find("#wplng-slug-" + $(this).attr("wplng-lang"));
-
-            parentSelector.removeClass("wplng-status-generated");
-            parentSelector.removeClass("wplng-status-reviewed");
-            parentSelector.removeClass("wplng-status-ungenerated");
-
-            if (this.checked) {
-                parentSelector.addClass("wplng-status-reviewed");
-            } else {
-                parentSelector.addClass("wplng-status-generated");
-            }
+        review.prop("disabled", !field.val().trim()).on("change", updateStatus);
+        field.on("input", function () {
+            const empty = !this.value.trim();
+            review.prop("checked", !empty).prop("disabled", empty);
+            updateStatus();
         });
 
-        wplngEditor.find('.wplng-edit-language .wplng-slug-input').each(function () {
-            let reviewSelector = wplngEditor.find("#wplng_mark_as_reviewed_" + $(this).attr("lang"));
-            reviewSelector.prop("disabled", $(this).val().trim() == "");
-        });
+        function generationFailed() {
+            spin.removeClass("dashicons-update wplng-spin").addClass("dashicons-no");
+            generate.prop("disabled", false);
+        }
 
-        wplngEditor.find('.wplng-edit-language .wplng-slug-input').on("keyup paste", function () {
-
-            let parentSelector = wplngEditor.find("#wplng-slug-" + $(this).attr("lang"));
-            let reviewSelector = wplngEditor.find("#wplng_mark_as_reviewed_" + $(this).attr("lang"));
-
-            parentSelector.removeClass("wplng-status-generated");
-            parentSelector.removeClass("wplng-status-reviewed");
-            parentSelector.removeClass("wplng-status-ungenerated");
-
-            if ($(this).val().trim() == "") {
-                parentSelector.addClass("wplng-status-ungenerated");
-                reviewSelector.prop("checked", false);
-                reviewSelector.prop("disabled", true);
-            } else {
-                parentSelector.addClass("wplng-status-reviewed");
-                reviewSelector.prop("checked", true);
-                reviewSelector.prop("disabled", false);
-            }
-
-        });
-
-        /**
-         * Ajax slug
-         */
-
-        wplngEditor.find(".wplng-generate-spin").hide();
-
-        wplngEditor.find(".wplng-generate").on("click", function () {
-
-            if ("disabled" == $(this).attr("disabled")) {
+        generate.on("click", function () {
+            const source = wplngEditor.find("#wplng-original-language").attr("wplng-lang");
+            const target = row.attr("wplng-lang");
+            const text = wplngEditor.find("#wplng-source").html();
+            if (!source || !target || !text || this.disabled) {
                 return;
             }
 
-            let source = wplngEditor.find("#wplng-original-language").attr("wplng-lang");
-            let target = wplngEditor.find(this).attr("wplng-lang");
-            let text = wplngEditor.find("#wplng-source").html();
-
-            if (undefined == source || undefined == target || undefined == text) {
-                return;
-            }
-
-            let container = "#wplng-slug-" + target;
-
-            wplngEditor.find(container + " .wplng-generate").attr("disabled", true);
-            wplngEditor.find(container + " .wplng-generate-spin").show();
+            const initialText = field.val();
+            generate.prop("disabled", true);
+            spin.removeClass("dashicons-no").addClass("dashicons-update wplng-spin").show();
 
             $.ajax({
                 url: wplngI18nSlug.ajaxUrl,
-                method: 'POST',
+                method: "POST",
                 data: {
-                    action: 'wplng_ajax_slug',
+                    action: "wplng_ajax_slug",
                     text: text,
                     language_source: source,
                     language_target: target
                 },
-                success: function (data) {
-                    if (data.success) {
-                        let textarea = "#wplng_slug_" + target;
-                        $(textarea).val(data.data);
-
-                        if (data.data != "") {
-                            let parentSelector = wplngEditor.find("#wplng-slug-" + target);
-                            let reviewSelector = wplngEditor.find("#wplng_mark_as_reviewed_" + target);
-
-                            parentSelector.removeClass("wplng-status-generated");
-                            parentSelector.removeClass("wplng-status-reviewed");
-                            parentSelector.removeClass("wplng-status-ungenerated");
-
-                            parentSelector.addClass("wplng-status-reviewed");
-                            reviewSelector.prop("checked", true);
-                            reviewSelector.prop("disabled", false);
-                        }
-
-                        wplngCheckInputSignature();
-
-                        $(container + " .wplng-generate-spin").hide();
-
-                        setTimeout(function () {
-                            wplngEditor.find(container + " .wplng-generate").attr("disabled", false);
-                        }, 8000);
-
-                    } else {
-                        console.log("wpLingua - Error:");
-                        console.log(data);
-                        wplngEditor.find(container + " .wplng-generate-spin")
-                            .removeClass("dashicons-update")
-                            .removeClass("wplng-spin")
-                            .addClass("dashicons-no");
+                success: function (response) {
+                    if (!response || !response.success) {
+                        generationFailed();
+                        return;
                     }
+
+                    // Keep any edits made while generation was pending.
+                    if (field.val() === initialText) {
+                        field.val(response.data).trigger("input");
+                    }
+                    spin.hide();
+                    setTimeout(function () {
+                        generate.prop("disabled", false);
+                    }, 8000);
                 },
-                error: function (data) {
-                    console.log("wpLingua - Error:");
-                    console.log(data);
-                    wplngEditor.find(container + " .wplng-generate-spin")
-                        .removeClass("dashicons-update")
-                        .removeClass("wplng-spin")
-                        .addClass("dashicons-no");
-                }
+                error: generationFailed
             });
-
         });
-
-        /**
-         * Alert if page is leave without saving
-         * Disable / Enable save button
-         */
-
-        wplngEditor
-            .find(".wplng-edit-language textarea, .wplng-edit-language input")
-            .on("change input propertychange", wplngCheckInputSignature);
-
-        $('#submitpost [type=submit], #wplng-modal-edit-save').click(function () {
-            wplngIsUpdatePost = true;
-        });
-
-        $(window).on('beforeunload', function () {
-            if (!wplngIsUpdatePost
-                && wplngInputSignature.onload != wplngInputSignature.now
-            ) {
-                return confirm(wplngI18nSlug.message.exitPage);
-            }
-        });
-
-    }
-
-    /**
-     * Show all languages
-     */
-
-    $("#wplng-modal-edit-show-all").on("click", function () {
-        $(this).hide();
-        wplngEditor.find(".wplng-edit-language").show();
     });
 
+    // Compare the actual fields, including review switches, when leaving the post.
+    const fields = wplngEditor.find(".wplng-edit-language input");
+    const initialValues = fields.serialize();
+    let submitting = false;
 
-    /**
-     * Alert if page is leave without saving
-     */
+    wplngEditor.closest("form").on("submit", function () {
+        submitting = true;
+    });
 
-    let wplngIsUpdatePost = false;
-    let wplngInputSignature = {
-        onload: wplngGetInputSignature(),
-        now: wplngGetInputSignature()
-    };
-
-    function wplngGetInputSignature() {
-
-        let signature = "";
-
-        wplngEditor.find(".wplng-edit-language textarea").each(function () {
-            signature += $(this).val();
-        });
-
-        wplngEditor.find(".wplng-edit-language input[type=checkbox]").each(function () {
-            signature += $(this).prop("checked");
-        });
-
-        return signature;
-    }
-
-    function wplngCheckInputSignature() {
-
-        wplngInputSignature.now = wplngGetInputSignature();
-
-        if (wplngInputSignature.onload == wplngInputSignature.now) {
-            $("#wplng-modal-edit-save").prop("disabled", true);
-        } else {
-            $("#wplng-modal-edit-save").prop("disabled", false);
+    $(window).on("beforeunload", function (event) {
+        if (!submitting && fields.serialize() !== initialValues) {
+            event.preventDefault();
+            return wplngI18nSlug.message.exitPage;
         }
-    }
-
-    wplngUpdateEditorEvents();
-
-}); // End jQuery loaded event
+    });
+});

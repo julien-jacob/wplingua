@@ -1,44 +1,98 @@
-@use "../header";
-@use "admin-footer";
-@use "help-box";
-@use "option-page";
+@use "settings-design";
+@use "settings-variables" as vars;
 
-.wplng-form-table {
+#wpbody .wplng-register-screen {
+    .wplng-registration-grid {
+        display: grid;
+        column-gap: vars.$gap;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    .button {
-        width: 100%;
-        display: block;
-        text-align: center;
-        margin-top: 10px;
-    }
-
-    #wplng_api_key {
-        width: 100%;
-        display: block;
-        text-align: center;
-        font-family: monospace;
-    }
-
-    #wplng-register-success-message {
-        border: 2px solid #00a32a;
-        background-color: rgba(0, 255, 0, .05);
-
-        #wplng-register-success-title {
-            font-weight: 600;
-            color: #00a32a;
-        }
-
-        #wplng-register-success-mail {
-            color: #00a32a;
-        }
-
-        hr {
-            border-bottom-color: #00a32a;
+        > .wplng-card {
+            display: flex;
+            flex-direction: column;
+            scroll-margin-top: 50px;
         }
     }
 
-    .wplng-td-last {
-        margin-bottom: 64px;
+    // The request form sits alongside the activation and plan cards.
+    #wplng-get-api-key { grid-row: span 2; }
+    #wplng-register-success-message,
+    #wplng-register-success-message + #wplng-set-api-key { grid-column: 1 / -1; }
+    #wplng-register-success-message p + p { margin-top: 12px; }
+    #wplng-register-success-mail { color: vars.$teal; }
+    #wplng_api_key { font: 13px/1.5 vars.$mono; }
+
+    .wplng-registration-fields, .wplng-registration-benefits {
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
     }
 
+    .wplng-registration-inputs {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wplng-label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 7px;
+        font-size: 13px;
+        font-weight: 650;
+        color: vars.$label;
+    }
+
+    .wplng-registration-note {
+        margin-top: 16px;
+        padding: 11px 13px;
+        color: var(--muted);
+        font-size: 13px;
+        border-radius: var(--radius);
+        background: var(--soft);
+    }
+
+    .wplng-registration-consent {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin-top: 16px;
+        font-size: 13px;
+        input { flex: none; margin: 2px 0 0; }
+    }
+
+    .wplng-registration-note a, .wplng-registration-consent a { text-decoration: underline; }
+
+    .wplng-registration-benefits {
+        display: grid;
+        gap: 12px vars.$gap;
+        font-size: 13px;
+        li { display: flex; align-items: flex-start; gap: 9px; }
+        .wplng-icon { color: var(--purple); }
+    }
+
+    .wplng-registration-overview .wplng-registration-benefits {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wplng-registration-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: vars.$gap;
+    }
+
+    @media (max-width: vars.$stack) {
+        .wplng-registration-grid,
+        .wplng-registration-overview .wplng-registration-benefits {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        #wplng-get-api-key { grid-row: auto; }
+    }
+
+    @media (max-width: vars.$small) {
+        .wplng-registration-actions .button { width: 100%; }
+    }
 }

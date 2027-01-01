@@ -13,7 +13,12 @@ if ( ! defined( 'WPINC' ) ) {
  */
 function wplng_register_settings() {
 
-	// Option page : Settings and register
+	// WordPress clears omitted options on save. Keep both registration forms
+	// independent of each other and of the existing site configuration.
+	register_setting( 'wplng_request_key', 'wplng_request_free_key' );
+	register_setting( 'wplng_register_key', 'wplng_api_key' );
+
+	// Option page : Settings
 	register_setting( 'wplng_settings', 'wplng_website_language' );
 	register_setting( 'wplng_settings', 'wplng_website_flag' );
 	register_setting( 'wplng_settings', 'wplng_target_languages' );
@@ -24,7 +29,6 @@ function wplng_register_settings() {
 	register_setting( 'wplng_settings', 'wplng_hreflang' );
 	register_setting( 'wplng_settings', 'wplng_browser_language_redirect' );
 	register_setting( 'wplng_settings', 'wplng_api_key' );
-	register_setting( 'wplng_settings', 'wplng_request_free_key' );
 
 	// Translation engine and its API keys
 	$engine_options = array_merge(
@@ -38,7 +42,7 @@ function wplng_register_settings() {
 			$option,
 			array(
 				// A field absent from the submitted form is received as null:
-				// keep its saved value (no wpLingua PRO, register form)
+				// keep its saved value (no wpLingua PRO)
 				'sanitize_callback' => function ( $value ) use ( $option ) {
 					return null === $value
 						? get_option( $option, '' )
@@ -366,96 +370,149 @@ function wplng_option_page_inline_style() {
 }
 
 
+/** Return a decorative line icon from the settings UI. */
+function wplng_settings_icon( $name ) {
+	return '<span class="wplng-icon wplng-icon-' . esc_attr( $name ) . '" aria-hidden="true"></span>';
+}
+
+
+/** Print a settings section heading. */
+function wplng_settings_heading( $icon, $title, $description ) {
+	?>
+	<div class="wplng-heading">
+		<span class="wplng-tile"><?php echo wplng_settings_icon( $icon ); ?></span>
+		<div>
+			<h2><?php echo esc_html( $title ); ?></h2>
+			<?php if ( '' !== $description ) : ?>
+				<p><?php echo esc_html( $description ); ?></p>
+			<?php endif; ?>
+		</div>
+	</div>
+	<?php
+}
+
+
 /**
- * Generates the navigation menu for wpLingua option pages.
- *
- * Creates a list of links to the different wpLingua settings pages,
- * highlighting the current page with the `button-primary` class.
- *
- * @param bool $display_none Whether to hide the menu by default.
- *
- * @return string The HTML markup for the option pages navigation menu.
+ * Print the shared option page header. Only forms with a global save action
+ * supply an ID. Registration has no tabs until the site is connected.
  */
-function wplng_option_page_settings_menu( $display_none = false ) {
+function wplng_settings_header( $title, $description, $form_id = '', $show_menu = true, $first_load = false ) {
+	?>
+	<header id="wplng-option-page-header">
+		<div class="wplng-settings-hero">
+			<div class="wplng-settings-hero-copy">
+				<span class="wplng-settings-kicker">wpLingua &nbsp; / &nbsp; <?php esc_html_e( 'Settings', 'wplingua' ); ?></span>
+				<h1 class="wplng-option-page-title"><?php echo esc_html( $title ); ?></h1>
+				<p><?php echo esc_html( $description ); ?></p>
+			</div>
+			<?php if ( '' !== $form_id ) : ?>
+				<button type="submit" form="<?php echo esc_attr( $form_id ); ?>" class="wplng-hero-save" 
+				<?php
+				if ( $first_load ) :
+					?>
+					style="display: none;"<?php endif; ?>>
+					<?php echo wplng_settings_icon( 'check' ); ?>
+					<?php esc_html_e( 'Save changes', 'wplingua' ); ?>
+				</button>
+			<?php endif; ?>
+		</div>
+		<?php
+		if ( $show_menu ) {
+			echo wplng_option_page_settings_menu( $first_load );
+		}
+		?>
+	</header>
+	<hr class="wp-header-end">
+	<?php
+}
 
-	$data = array(
-		array(
-			'page'     => 'wplingua-settings',
-			'title'    => __( 'General settings', 'wplingua' ),
-			'dashicon' => 'dashicons-admin-generic',
-		),
-		array(
-			'page'     => 'wplingua-switcher',
-			'title'    => __( 'Language switcher', 'wplingua' ),
-			'dashicon' => 'dashicons-admin-settings',
-		),
-		array(
-			'page'     => 'wplingua-exclusions',
-			'title'    => __( 'Exclusion', 'wplingua' ),
-			'dashicon' => 'dashicons-filter',
-		),
-		array(
-			'page'     => 'wplingua-dictionary',
-			'title'    => __( 'Dictionary', 'wplingua' ),
-			'dashicon' => 'dashicons-book',
-		),
-		array(
-			'page'     => 'wplingua-link-media',
-			'title'    => __( 'Links & Medias', 'wplingua' ),
-			'dashicon' => 'dashicons-format-gallery',
-		),
-		array(
-			'page'     => 'wplingua-mail',
-			'title'    => __( 'Emails translation', 'wplingua' ),
-			'dashicon' => 'dashicons-email-alt',
-		),
+
+/** Print the status and submit controls inside an option form. */
+function wplng_settings_actions() {
+	?>
+	<div class="wplng-actions">
+		<span class="wplng-status" role="status" data-unsaved="<?php esc_attr_e( 'Unsaved changes', 'wplingua' ); ?>">
+			<?php if ( ! empty( $_GET['settings-updated'] ) ) : ?>
+				<?php echo wplng_settings_icon( 'check' ); ?> <?php esc_html_e( 'Settings saved.' ); ?>
+			<?php endif; ?>
+		</span>
+		<button type="submit" name="submit" id="submit"><?php echo wplng_settings_icon( 'check' ); ?> <?php esc_html_e( 'Save changes', 'wplingua' ); ?></button>
+	</div>
+	<?php
+}
+
+
+/**
+ * Print an exclusion list and its examples. The field name doubles as the
+ * control ID, as in the WordPress settings registration.
+ */
+function wplng_settings_exclusion_card( $name, $value, $icon, $title, $description, $label, $examples, $disabled = false ) {
+	?>
+	<section class="wplng-card">
+		<?php wplng_settings_heading( $icon, $title, $description ); ?>
+		<div class="wplng-rule-input">
+			<label class="wplng-label" for="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $label ); ?></label>
+			<textarea
+				id="<?php echo esc_attr( $name ); ?>"
+				name="<?php echo esc_attr( $name ); ?>"
+				dir="ltr"
+				rows="6"
+				spellcheck="false"
+				placeholder="<?php echo esc_attr( key( $examples ) ); ?>"
+				<?php disabled( $disabled ); ?>
+			><?php echo esc_textarea( $value ); ?></textarea>
+		</div>
+		<details class="wplng-rule-examples" open>
+			<summary><?php esc_html_e( 'Examples', 'wplingua' ); ?></summary>
+			<dl>
+				<?php foreach ( $examples as $pattern => $meaning ) : ?>
+					<dt><code dir="ltr"><?php echo esc_html( $pattern ); ?></code></dt>
+					<dd><?php echo esc_html( $meaning ); ?></dd>
+				<?php endforeach; ?>
+			</dl>
+		</details>
+	</section>
+	<?php
+}
+
+
+/** Show the same URL matching syntax on both exclusion forms. */
+function wplng_settings_url_examples( $path ) {
+	return array(
+		'^' . $path . '$' => __( 'Exact path', 'wplingua' ),
+		'^' . $path       => __( 'Path starts with this text', 'wplingua' ),
+		$path . '$'       => __( 'Path ends with this text', 'wplingua' ),
+		$path             => __( 'Path contains this text', 'wplingua' ),
 	);
+}
 
-	$style = '';
-	if ( $display_none === true ) {
-		$style = ' style="display: none;"';
-	}
 
-	$html  = '<div class="wplng-option-page-menu"' . $style . '>';
-	$html .= '<ul>';
+/** Return the tab navigation for the connected site's settings. */
+function wplng_option_page_settings_menu( $display_none = false ) {
+	$tabs = array(
+		'wplingua-settings'   => array( 'settings', __( 'General settings', 'wplingua' ) ),
+		'wplingua-switcher'   => array( 'switch', __( 'Language switcher', 'wplingua' ) ),
+		'wplingua-exclusions' => array( 'filter', __( 'Exclusion', 'wplingua' ) ),
+		'wplingua-dictionary' => array( 'book', __( 'Dictionary', 'wplingua' ) ),
+		'wplingua-link-media' => array( 'image', __( 'Links & Medias', 'wplingua' ) ),
+		'wplingua-mail'       => array( 'mail', __( 'Emails translation', 'wplingua' ) ),
+	);
 
 	$current_page = isset( $_GET['page'] ) && is_string( $_GET['page'] )
 		? sanitize_key( wp_unslash( $_GET['page'] ) )
 		: '';
 
-	foreach ( $data as $value ) {
-
-		$url = add_query_arg(
-			'page',
-			$value['page'],
-			admin_url( 'admin.php' )
-		);
-
-		$class_attr_a = '';
-		if ( $current_page === $value['page'] ) {
-			$class_attr_a = ' button-primary';
-		}
-
-		if ( isset( $value['is_beta'] )
-			&& $value['is_beta'] === true
-		) {
-			$html .= '<li class="wplng-beta-hidden" style="display: none;">';
-		} else {
-			$html .= '<li>';
-		}
-
-		$html .= '<a href="' . esc_url( $url ) . '" class="button' . $class_attr_a . '">';
-		$html .= '<span class="dashicons ' . esc_attr( $value['dashicon'] ) . '">';
-		$html .= '</span> ';
-		$html .= esc_html( $value['title'] );
-		$html .= '</a>';
-		$html .= '</li>';
+	$style = $display_none ? ' style="display: none;"' : '';
+	$html  = '<nav class="wplng-option-page-menu" aria-label="wpLingua"' . $style . '><ul>';
+	foreach ( $tabs as $page => $tab ) {
+		$url     = add_query_arg( 'page', $page, admin_url( 'admin.php' ) );
+		$current = $page === $current_page ? ' aria-current="page"' : '';
+		$html   .= '<li><a href="' . esc_url( $url ) . '"' . $current . '>';
+		$html   .= wplng_settings_icon( $tab[0] ) . esc_html( $tab[1] );
+		$html   .= '</a></li>';
 	}
 
-	$html .= '</ul>';
-	$html .= '</div>'; // End .wplng-option-page-menu
-
-	return $html;
+	return $html . '</ul></nav>';
 }
 
 
@@ -469,7 +526,7 @@ function wplng_admin_footer_text( $text ) {
 
 	if ( wplng_is_wplingua_admin_page() ) {
 
-		$text = '<span class="dashicons dashicons-heart"></span> ';
+		$text = '<span class="dashicons dashicons-heart" aria-hidden="true"></span> <span>';
 
 		if ( empty( wplng_get_api_data() ) ) {
 			$text .= esc_html__( 'Thank you for choosing wpLingua!', 'wplingua' );
@@ -479,6 +536,7 @@ function wplng_admin_footer_text( $text ) {
 				'<a href="https://wordpress.org/support/plugin/wplingua/reviews/?filter=5" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr__( 'five stars', 'wplingua' ) . '">&#9733;&#9733;&#9733;&#9733;&#9733;</a>'
 			);
 		}
+		$text .= '</span>';
 	}
 
 	return $text;
@@ -496,15 +554,15 @@ function wplng_update_footer( $text ) {
 	if ( wplng_is_wplingua_admin_page() ) {
 		$text  = '<a href="https://wplingua.com/" target="_blank" rel="noopener noreferrer">';
 		$text .= 'wplingua.com';
-		$text .= '</a> | ';
+		$text .= '</a> ';
 		$text .= '<a href="https://github.com/julien-jacob/wplingua" target="_blank" rel="noopener noreferrer">';
 		$text .= 'GitHub';
-		$text .= '</a> | wpLingua ';
-		$text .= esc_html( WPLNG_PLUGIN_VERSION );
+		$text .= '</a> <span>wpLingua v';
+		$text .= esc_html( WPLNG_PLUGIN_VERSION ) . '</span>';
 
 		if ( defined( 'WPLNGPRO_PLUGIN_VERSION' ) ) {
-			$text .= ' | wpLingua PRO ';
-			$text .= esc_html( WPLNGPRO_PLUGIN_VERSION );
+			$text .= ' <span>wpLingua PRO v';
+			$text .= esc_html( WPLNGPRO_PLUGIN_VERSION ) . '</span>';
 		}
 	}
 
@@ -988,12 +1046,12 @@ function wplng_admin_notice_pro() {
 			$html .= ' class="wplng-notice notice notice-error is-dismissible"';
 			$html .= ' style="text-align: center;"';
 			$html .= '>';
-			$html .= '<p style="font-weight: 600; margin-bottom: 15px;">';
+			$html .= '<p style="font-weight: 600; margin: 5px;">';
 			$html .= '<span class="dashicons dashicons-translation"></span> ';
 			$html .= esc_html__( 'wpLingua - Your plan has expired', 'wplingua' );
 			$html .= '</p>';
 			$html .= '<hr>';
-			$html .= '<div style="max-width: 850px; margin: 15px auto 20px;">';
+			$html .= '<div style="margin: 15px auto 20px;">';
 			$html .= '<p>';
 			$html .= sprintf(
 				wp_kses(
@@ -1005,6 +1063,7 @@ function wplng_admin_notice_pro() {
 				esc_html( ! empty( $data['expiration'] ) ? $data['expiration'] : '' )
 			);
 			$html .= '</p>';
+			$html .= '<br>';
 
 			$html .= '<p>';
 			$html .= wp_kses(

@@ -1,168 +1,78 @@
-@use "../header";
-@use "admin-footer";
-@use "help-box";
-@use "option-page";
+@use "settings-design";
+@use "settings-controls" as controls;
+@use "settings-variables" as vars;
+@use "entries";
 
+#wpbody .wplng-entries-screen {
+    .wplng-entry-skip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        font-size: 13px;
+        font-weight: 600;
 
-#wplng-option-dictionary-form {
-
-    // ------------------------------------------------------------------------
-    // General
-    // ------------------------------------------------------------------------
-
-    .wplng-flag {
-        max-width: 1.5em;
-        max-height: 1.5em;
-        height: auto;
-        margin-right: .4em;
-        vertical-align: text-top;
-        display: inline;
+        input[type=checkbox] { @include controls.toggle; }
     }
 
-    textarea.wplng-adaptive-textarea {
+    .wplng-entry-editor .wplng-entry-field textarea.wplng-adaptive-textarea {
+        // Let the input handler measure a single line without a scrollbar.
+        min-height: var(--control);
         overflow: hidden;
-        width: 100%;
         resize: none;
-        line-height: 1;
     }
 
-    .button {
-        width: 100%;
-        text-align: center;
+    .wplng-update-summary,
+    .wplng-dictionary-update-subsection-info-end {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
     }
 
-    p.submit,
-    #submit {
-        display: none;
+    .wplng-update-summary {
+        background: var(--soft);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        margin-bottom: vars.$gap;
+        font-weight: 600;
     }
 
-    // ------------------------------------------------------------------------
-    // Debug
-    // ------------------------------------------------------------------------
+    .wplng-dictionary-update-subsection-info-end { flex: 1; }
 
-    #wplng_dictionary_entries {
-        width: 100%;
-        height: 150px;
-    }
+    .wplng-dictionary-text-to-update-entry {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        gap: 8px 12px;
+        border-top: 1px solid var(--line);
+        padding: 14px 0;
 
-    // ------------------------------------------------------------------------
-    // Dictionary rules list
-    // ------------------------------------------------------------------------
-
-    #wplng-dictionary-entries {
-
-        margin-top: 5px;
-
-        .wplng-dictionary-entry {
-
-            border: 1px solid #c3c4c7;
-            padding: 5px 10px 8px 6px;
-            margin-bottom: 15px;
-            background-color: #fff;
-            border-radius: 3px;
-
-            .wplng-rule-header {
-                display: flex;
-                justify-content: space-between;
-
-                .wplng-rule-link-remove::before {
-                    content: "|";
-                    display: inline;
-                    color: #8c8f94;
-                    text-decoration: none;
-                    margin-right: 5px;
-                    font-weight: lighter;
-                }
-            }
+        .wplng-dictionary-update-state {
+            color: var(--muted);
+            &::before { content: "\f469"; }
         }
-    }
-
-    // ------------------------------------------------------------------------
-    // New and edit rule
-    // ------------------------------------------------------------------------
-
-    // New rule
-    #wplng-dictionary-entry-new {
-        #wplng-new-rules {
-            margin-bottom: 20px;
+        &.progress .wplng-dictionary-update-state {
+            color: var(--purple);
+            &::before { content: "\f463"; }
         }
-    }
-
-    // Edit rule
-    #wplng-dictionary-entry-edit {
-        #wplng-edit-rules {
-            margin-bottom: 20px;
+        &.done .wplng-dictionary-update-state {
+            color: vars.$teal;
+            &::before { content: "\f12a"; }
         }
-    }
+        &.error .wplng-dictionary-update-state {
+            color: var(--danger);
+            &::before { content: "\f534"; }
+        }
+        .wplng-dictionary-update-ajax-error-message {
+            grid-column: 3;
+            color: var(--danger);
+        }
 
-    // ------------------------------------------------------------------------
-    // Translation update after rule added or edited
-    // ------------------------------------------------------------------------
-
-    #wplng-section-dictionary-update-translations {
-
-        .wplng-dictionary-text-to-update-entry {
-            border: 1px solid #c3c4c7;
-            padding: 5px 10px 8px 6px;
-            margin-bottom: 15px;
-            background-color: #fff;
-            border-radius: 3px;
-
-            .wplng-dictionary-update-state {
-                color: #c3c4c7;
-
-                &::before {
-                    content: "\f12a";
-                }
-            }
-
-            .wplng-dictionary-text-to-update {
-                margin: 0;
-            }
-
-            &.progress {
-                border-color: #72aee6;
-
-                .wplng-dictionary-update-state {
-                    color: #72aee6;
-
-                    &::before {
-                        content: "\f463";
-                    }
-                }
-            }
-
-            &.done {
-                border-color: #00a32a;
-
-                .wplng-dictionary-update-state {
-                    color: #00a32a;
-
-                    &::before {
-                        content: "\f12a";
-                    }
-                }
-            }
-
-            &.error {
-                border-color: #ffa500;
-
-                .wplng-dictionary-update-state {
-                    color: #ffa500;
-
-                    &::before {
-                        content: "\f534";
-                    }
-                }
-            }
-
-            .wplng-dictionary-update-ajax-error-message {
-                background-color: rgba(255, 165, 0, .75);
-                border: 1px solid #ffa500;
-                border-radius: 3px;
-                padding: 4px 8px;
-                margin-top: 10px;
-            }
+        @media (max-width: vars.$small) {
+            grid-template-columns: auto minmax(0, 1fr);
+            .wplng-dictionary-text-to-update,
+            .wplng-dictionary-update-ajax-error-message { grid-column: 1 / -1; }
         }
     }
 }

@@ -1,0 +1,201 @@
+@use "settings-variables" as vars;
+
+// Included under the settings wrapper. WordPress and the live switcher preview
+// keep their own styles outside these component selectors.
+@mixin fields {
+    .wplng-card {
+        select,
+        input:is([type=text], [type=url], [type=email], [type=password], [type=search], [type=number]),
+        textarea[name] {
+            width: 100%;
+            min-width: 0;
+            max-width: none;
+            min-height: var(--control);
+            margin: 0;
+            padding-inline: 12px;
+            border: 1px solid vars.$control-border;
+            border-radius: var(--radius);
+            background-color: vars.$surface;
+            color: var(--ink);
+            box-shadow: none;
+
+            &:focus { border-color: var(--purple); }
+
+            &:focus-visible {
+                outline: 1px solid var(--purple);
+                outline-offset: 0;
+            }
+
+            &:disabled {
+                color: var(--muted);
+                background-color: var(--soft);
+                opacity: 1;
+            }
+        }
+
+        select, input:is([type=text], [type=url], [type=email], [type=password], [type=search], [type=number]) {
+            height: var(--control);
+            line-height: 1.4;
+        }
+
+        select { padding-inline-end: 32px; }
+
+        textarea[name] {
+            display: block;
+            padding-block: 10px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+    }
+
+    .wplng-control-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        > select, > input { flex: 1; }
+    }
+
+    .wplng-label, .wplng-connections fieldset > p {
+        font-size: 13px;
+        font-weight: 650;
+        color: vars.$label;
+        margin-bottom: 7px;
+    }
+}
+
+@mixin buttons {
+    .button, .wplng-hero-save, .wplng-actions #submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: var(--control);
+        margin: 0;
+        padding: 8px 14px;
+        font: 650 14px/1.4 vars.$font;
+        color: var(--purple);
+        background: vars.$surface;
+        border: 1px solid vars.$purple-border;
+        border-radius: var(--radius);
+        box-shadow: none;
+        text-decoration: none;
+        white-space: normal;
+        text-align: center;
+        cursor: pointer;
+
+        .wplng-icon { width: 16px; height: 16px; }
+        &:hover { background: vars.$purple-pale; text-decoration: none; }
+        &:disabled { cursor: default; opacity: .6; }
+    }
+
+    .button-primary, .wplng-actions #submit {
+        color: white;
+        background: var(--purple);
+        border-color: transparent;
+        box-shadow: vars.$button-shadow;
+
+        &:hover { background: var(--purple); filter: brightness(1.08); }
+    }
+
+    .button.wplng-icon-button {
+        color: var(--purple);
+        background: vars.$surface;
+        border-color: vars.$purple-border;
+        padding-inline: 12px;
+        box-shadow: none;
+
+        &:hover { background: vars.$purple-pale; filter: none; }
+    }
+
+    .wplng-hero-save, .wplng-actions #submit {
+        min-height: 42px;
+        margin-inline-start: auto;
+        padding-inline: 16px;
+    }
+
+    .wplng-hero-save {
+        color: vars.$mint-ink;
+        background: vars.$mint;
+        border: none;
+        flex-shrink: 0;
+
+        &:hover { background: vars.$mint; filter: brightness(1.06); }
+    }
+
+    .wplng-actions, .wplng-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: vars.$success;
+        font-size: 13px;
+    }
+
+    .wplng-actions { flex-wrap: wrap; }
+    .wplng-notice .button-primary { color: white; }
+}
+
+@mixin help {
+    [wplng-help-box], [wplng-help-box-right] {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: 16px/1 dashicons;
+        width: 16px;
+        height: 16px;
+        vertical-align: middle;
+        opacity: .5;
+        color: var(--muted);
+
+        &:hover, &:focus-visible, &[aria-expanded="true"] {
+            color: var(--purple);
+            opacity: 1;
+        }
+    }
+
+    .wplng-help-box {
+        margin-block: 8px;
+        padding: 12px 14px;
+        font-size: 13px;
+        border: 1px solid vars.$help-border;
+        border-radius: var(--radius);
+        background: vars.$help-background;
+
+        p + p, li + li { margin-top: 8px; }
+        hr { border: 0; border-top: 1px solid vars.$help-border; margin: 10px 0; }
+    }
+}
+
+// Use the same switch for opt-in settings, while retaining native checkboxes
+// for consent, selection and other forms.
+@mixin toggle {
+    appearance: none;
+    position: relative;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border-radius: 20px;
+    border: 0;
+    background: vars.$toggle-off;
+    box-shadow: none;
+
+    &::before { content: none; }
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: vars.$toggle-shadow;
+    }
+
+    &:checked { background: var(--purple); }
+    &:checked::after { transform: translateX(14px); }
+    &:disabled { opacity: .6; }
+}

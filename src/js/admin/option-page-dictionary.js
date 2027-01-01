@@ -27,7 +27,6 @@ jQuery(document).ready(function ($) {
         $("#wplng-section-entries-all").hide();
         $("#wplng-section-entry-new").show();
         wplngResizeTextArea($("#wplng-dictionary-entry-new .wplng-adaptive-textarea"));
-        window.scrollTo(0, 0);
     });
 
 
@@ -39,7 +38,9 @@ jQuery(document).ready(function ($) {
         if (this.checked) {
             $("#wplng-new-rules").slideUp("fast");
         } else {
-            $("#wplng-new-rules").slideDown("fast");
+            $("#wplng-new-rules").slideDown("fast", function () {
+                wplngResizeTextArea($(this).find(".wplng-adaptive-textarea"));
+            });
         }
     });
 
@@ -57,7 +58,7 @@ jQuery(document).ready(function ($) {
             return;
         }
 
-        if (!$("#wplng-edit-never-translate").prop("checked")) {
+        if (!$("#wplng-new-never-translate").prop("checked")) {
             $(".wplng-new-rule").each(function () {
 
                 let languageId = $(this).attr("wplng-rule");
@@ -94,7 +95,6 @@ jQuery(document).ready(function ($) {
     $("#wplng-new-cancel-button").click(function () {
         $("#wplng-section-entries-all").show();
         $("#wplng-section-entry-new").hide();
-        window.scrollTo(0, 0);
     });
 
 
@@ -133,38 +133,39 @@ jQuery(document).ready(function ($) {
 
         $("#wplng-section-entries-all").hide();
         $("#wplng-section-entry-edit").show();
-        wplngResizeTextArea($("#wplng-dictionary-entry-edit .wplng-adaptive-textarea"));
-
         $("#wplng-edit-source").val(editedDictionaryEntry.source);
         $("#wplng-edit-save-button").prop("wplng-rule", ruleNumber);
 
+        // A previous edit may have populated these fields before cancellation.
+        $("#wplng-edit-rules textarea").val("");
         if (editedDictionaryEntry.rules == undefined) {
             $("#wplng-edit-never-translate").prop("checked", true);
             $("#wplng-edit-rules").hide();
         } else {
             $("#wplng-edit-never-translate").prop("checked", false);
             $("#wplng-edit-rules").show();
-            $("#wplng-edit-rules textarea").val("");
             $.each(editedDictionaryEntry.rules, function (key, value) {
                 let textareaSelector = "#wplng-edit-always-translate-" + key;
                 $(textareaSelector).val(value);
             });
         }
 
-        window.scrollTo(0, 0);
+        wplngResizeTextArea($("#wplng-dictionary-entry-edit .wplng-adaptive-textarea"));
 
     });
 
 
     /**
-     * Never translate checkbox on new dictionary entry
+     * Never translate checkbox on edited dictionary entry
      */
 
     $("#wplng-edit-never-translate").change(function () {
         if (this.checked) {
             $("#wplng-edit-rules").slideUp("fast");
         } else {
-            $("#wplng-edit-rules").slideDown("fast");
+            $("#wplng-edit-rules").slideDown("fast", function () {
+                wplngResizeTextArea($(this).find(".wplng-adaptive-textarea"));
+            });
         }
     });
 
@@ -184,30 +185,22 @@ jQuery(document).ready(function ($) {
         }
 
         if (!$("#wplng-edit-never-translate").prop("checked")) {
+            // Keep translations for languages that are not in the current form.
+            rules = Object.assign({}, wplngDictionaryEntries[ruleNumber].rules);
             $(".wplng-edit-rule").each(function () {
-
-                let languageId = $(this).attr("wplng-rule");
-                let translate = $("textarea", this).val();
-
-                if (undefined != translate && '' != translate.trim()) {
-                    rules[languageId] = translate.trim();
+                const languageId = $(this).attr("wplng-rule");
+                const translation = $("textarea", this).val().trim();
+                if (translation) {
+                    rules[languageId] = translation;
+                } else {
+                    delete rules[languageId];
                 }
-
             });
         }
 
-        wplngDictionaryEntries.splice(ruleNumber, 1);
-
-        if (0 == Object.keys(rules).length) {
-            wplngDictionaryEntries.push({
-                "source": source
-            });
-        } else {
-            wplngDictionaryEntries.push({
-                "source": source,
-                "rules": rules
-            });
-        }
+        wplngDictionaryEntries[ruleNumber] = Object.keys(rules).length
+            ? { source, rules }
+            : { source };
 
         $("#wplng_dictionary_entries").val(JSON.stringify(wplngDictionaryEntries));
 
@@ -222,7 +215,6 @@ jQuery(document).ready(function ($) {
     $("#wplng-edit-cancel-button").click(function () {
         $("#wplng-section-entries-all").show();
         $("#wplng-section-entry-edit").hide();
-        window.scrollTo(0, 0);
     });
 
 
@@ -247,18 +239,12 @@ jQuery(document).ready(function ($) {
 
     let $wplngTextArea = $("textarea.wplng-adaptive-textarea");
 
-    $wplngTextArea.off("keyup.textarea").on("keyup.textarea", function () {
+    $wplngTextArea.on("input.textarea", function () {
         wplngResizeTextArea($(this));
     });
 
     $(window).resize(function () {
-        $wplngTextArea.each(function () {
-            wplngResizeTextArea($(this));
-        });
-    });
-
-    $wplngTextArea.each(function () {
-        wplngResizeTextArea($(this));
+        wplngResizeTextArea($wplngTextArea.filter(":visible"));
     });
 
     /**

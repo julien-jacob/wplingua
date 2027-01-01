@@ -1,0 +1,64 @@
+// wpLingua option pages. Keep the Sass values here and expose the shared
+// palette to components through the scoped custom properties below.
+$font: Inter, "Segoe UI", system-ui, sans-serif;
+$mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+$canvas: #f3f5f9;
+$surface: #fff;
+$ink: #22283d;
+$muted: #627087;
+$label: #343e55;
+$line: #e1e6ef;
+$line-light: #eef0f5;
+$control-border: #d4dce8;
+$toggle-off: #cbd2df;
+$soft: #f6f7fc;
+$purple: #5144cf;
+$purple-light: #ece8ff;
+$purple-pale: #f5f3ff;
+$purple-border: #c8c3f1;
+$focus: #857af3;
+$mint: #87f0d2;
+$mint-ink: #12383a;
+$teal: #087e76;
+$teal-light: #dff7f0;
+$help-background: #effbf7;
+$help-border: #b6e4d7;
+$success: #42756c;
+$danger: #bf2840;
+$hero: linear-gradient(112deg, #142544, #28215a);
+$hero-copy: #c3cae5;
+$hero-label: #a6e9db;
+
+$max-width: 1220px;
+$gap: 20px;
+$card-gap: 18px;
+$card-radius: 15px;
+$card-padding: 22px 24px;
+$card-shadow: 0 2px 5px #29364e08;
+$hero-shadow: 0 5px 15px #20224b17;
+$button-shadow: 0 2px 5px #23204b20;
+$toggle-shadow: 0 1px 2px #20254b33;
+$radius: 8px;
+$control: 40px;
+$tile: 42px;
+
+// The WP admin sidebar changes size independently of our form grid.
+$nav-wrap: 1200px;
+$stack: 980px;
+$mobile: 782px;
+$small: 570px;
+
+$icons: globe, settings, switch, filter, book, image, mail, translate,
+    chart, key, cpu, edit, plus, check, eye, sliders, close, hidden, link, code, users;
+
+@mixin properties {
+    --ink: #{$ink};
+    --muted: #{$muted};
+    --line: #{$line};
+    --purple: #{$purple};
+    --soft: #{$soft};
+    --control: #{$control};
+    --radius: #{$radius};
+    --danger: #{$danger};
+}

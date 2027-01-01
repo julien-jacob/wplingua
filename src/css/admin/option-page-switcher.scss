@@ -1,50 +1,115 @@
-@use "../header";
-@use "admin-footer";
-@use "help-box";
-@use "option-page";
+@use "settings-design";
+@use "settings-variables" as vars;
 
-.CodeMirror.CodeMirror-wrap {
-    width: 100%;
-    max-width: 100%;
-    margin-top: 10px;
-    border: 1px solid #8c8f94;
-    border-radius: 3px;
+#wpbody .wplng-switcher-screen {
+    .wplng-switcher-panels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: vars.$gap;
 
-    .CodeMirror-scroll {
-        overflow-x: hidden !important;
-    }
-
-    .CodeMirror-sizer {
-        min-width: unset !important;
-    }
-}
-
-fieldset:has(> .CodeMirror) {
-    overflow: hidden;
-}
-
-.wplng-switcher-preview .wplng-switcher.switcher-preview {
-
-    position: relative;
-
-    .switcher-content {
-        display: inline-block;
-    }
-
-    &.flags-none {
-        img {
-            display: none;
+        @media (max-width: vars.$stack) {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
-    &.style-dropdown {
+    .wplng-switcher-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px 14px;
+        min-height: calc(var(--control) + 20px);
+        padding-block: 10px;
+        border-top: 1px solid var(--line);
 
-        .switcher-content {
-            position: absolute;
-            right: auto;
-            left: auto;
+        > .wplng-switcher-label { flex: 1 1 145px; }
+        > :last-child { flex: 1.65 1 235px; min-width: 0; }
+
+        > code {
+            display: flex;
+            align-items: center;
+            min-height: var(--control);
+            padding-inline: 12px;
+            margin: 0;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--soft);
+            font: 13px/1.5 vars.$mono;
+            user-select: all;
         }
-
     }
 
+    .wplng-switcher-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 650;
+        color: vars.$label;
+
+        [wplng-help-box] { flex: none; }
+    }
+
+    .wplng-switcher-sample,
+    .wplng-switcher-editor {
+        display: flex;
+        flex-direction: column;
+
+        > .wplng-heading {
+            padding-bottom: vars.$gap;
+            border-bottom: 1px solid var(--line);
+            margin-bottom: 10px;
+        }
+    }
+
+    #wplng-switcher-preview-container {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        place-content: center;
+        justify-items: center;
+        gap: 6px;
+        min-height: 160px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background-color: var(--soft);
+        background-image: radial-gradient(rgba(vars.$muted, .17) 1px, transparent 1px);
+        background-size: 16px 16px;
+    }
+
+    // Only the stage and positioning belong to the admin. Keep the actual front-end themes.
+    .wplng-switcher-preview {
+        max-width: 100%;
+
+        .switcher-content { display: inline-block; }
+        .style-dropdown .switcher-content { inset-inline: 0; }
+        .style-dropdown .switcher-content:focus-within .wplng-languages { height: auto; }
+    }
+
+    .wplng-switcher-editor {
+        .wplng-switcher-label { margin-bottom: 7px; }
+        #wplng_custom_css,
+        .CodeMirror {
+            flex: 1 0 200px;
+            width: 100%;
+            min-width: 0;
+            height: 200px;
+            border: 1px solid vars.$control-border;
+            border-radius: var(--radius);
+            font: 13px/1.6 vars.$mono;
+        }
+
+        // CodeMirror measures its scroll area and gutters using content-box.
+        .CodeMirror-scroll, .CodeMirror-sizer, .CodeMirror-gutter,
+        .CodeMirror-gutters, .CodeMirror-linenumber {
+            box-sizing: content-box;
+        }
+
+        .CodeMirror :focus-visible { outline: none; }
+
+        .CodeMirror-focused {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 1px var(--purple);
+        }
+    }
 }

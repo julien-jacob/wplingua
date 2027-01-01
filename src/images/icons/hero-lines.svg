@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" preserveAspectRatio="xMaxYMid slice">
+    <g fill="none" stroke="#a99aff" stroke-opacity=".22" stroke-width="1.5">
+        <path d="M0 180Q90 50 190 100T410 5"/>
+        <path d="M20 180Q100 60 196 108T410 20"/>
+        <path d="M40 180Q110 70 202 116T410 35"/>
+        <path d="M60 180Q120 80 208 124T410 50"/>
+        <path d="M80 180Q130 90 214 132T410 65"/>
+    </g>
+</svg>

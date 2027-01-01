@@ -1,109 +1,26 @@
-@use "../header";
-@use "admin-footer";
-@use "help-box";
-@use "option-page";
+@use "settings-design";
+@use "settings-variables" as vars;
+@use "entries";
 
-
-#wplng-option-link-media-form {
-
-    // ------------------------------------------------------------------------
-    // General
-    // ------------------------------------------------------------------------
-
-    .wplng-flag {
-        max-width: 1.5em;
-        max-height: 1.5em;
-        height: auto;
-        margin-right: .4em;
-        vertical-align: text-top;
-        display: inline;
-    }
-
-    #wplng-section-entry-edit input[type="text"],
-    #wplng-link-media-entry-new input[type="text"] {
-        overflow: hidden;
-        width: 100%;
-        resize: none;
-    }
-
-    .button {
-        width: 100%;
-        text-align: center;
-    }
-
-    p.submit,
-    #submit {
-        display: none;
-    }
-
-    // ------------------------------------------------------------------------
-    // Debug
-    // ------------------------------------------------------------------------
-
-    #wplng_link_media_entries {
-        width: 100%;
-        height: 150px;
-    }
-
-    // ------------------------------------------------------------------------
-    // Rules list
-    // ------------------------------------------------------------------------
-
-    #wplng-link-media-entries {
-
-        margin-top: 5px;
-
-        .wplng-link-media-entry {
-
-            border: 1px solid #c3c4c7;
-            padding: 5px 10px 8px 6px;
-            margin-bottom: 15px;
-            background-color: #fff;
-            border-radius: 3px;
-
-            .wplng-rule-header {
-                display: flex;
-                justify-content: space-between;
-
-                .wplng-rule-link-remove::before {
-                    content: "|";
-                    display: inline;
-                    color: #8c8f94;
-                    text-decoration: none;
-                    margin-right: 5px;
-                    font-weight: lighter;
-                }
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------------
-    // New and edit rule
-    // ------------------------------------------------------------------------
-
-    // New rule
-    #wplng-link-media-entry-new {
-        #wplng-new-rules {
-            margin-bottom: 20px;
-        }
-    }
-
-
-    // Edit rule
-    #wplng-link-media-entry-edit {
-        #wplng-edit-rules {
-            margin-bottom: 20px;
-        }
-    }
-
-    // New and edit
+#wpbody .wplng-entries-screen {
     .wplng-link-media-mode {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px 16px;
+        flex-wrap: wrap;
+        font-size: 13px;
 
-        margin: 6px 0;
-
-        label {
-            padding-right: 15px;
+        legend {
+            padding: 0;
+            margin-bottom: 8px;
+            font-weight: 650;
+            color: vars.$label;
         }
+
+        label { display: inline-flex; gap: 6px; align-items: center; }
+        input { margin: 0; }
     }
 
+    .wplng-rule-values dd { direction: ltr; text-align: left; }
 }

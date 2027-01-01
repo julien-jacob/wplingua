@@ -15,18 +15,6 @@ function wplng_option_page_mail() {
 
 	$pro_is_enable = function_exists( 'wplngpro_is_enable' ) && wplngpro_is_enable();
 
-	$checkbox_mail_enable_attr = 'value="1" disabled';
-	$textarea_enable_attr      = ' disabled';
-
-	if ( $pro_is_enable ) {
-		$checkbox_mail_enable_attr = checked(
-			1,
-			get_option( 'wplng_mail_enable' ),
-			false
-		);
-		$textarea_enable_attr      = '';
-	}
-
 	/**
 	 * Get excluded mail addresses
 	 *
@@ -77,16 +65,15 @@ function wplng_option_page_mail() {
 	}
 	?>
 
-	<div class="wrap">
-
-		<header id="wplng-option-page-header">
-			<h1 class="wplng-option-page-title"><span class="dashicons dashicons-translation"></span> <?php esc_html_e( 'wpLingua - Emails translation', 'wplingua' ); ?></h1>
-			<?php echo wplng_option_page_settings_menu(); ?>
-		</header>
-
-		<hr class="wp-header-end">
-		
-		<form method="post" action="options.php">
+	<div class="wrap wplng-settings-screen wplng-mail-screen">
+		<?php
+		wplng_settings_header(
+			__( 'Emails translation', 'wplingua' ),
+			__( 'Send emails in the language of the page your visitor used.', 'wplingua' ),
+			$pro_is_enable ? 'wplng-option-mail-form' : ''
+		);
+		?>
+		<form id="wplng-option-mail-form" method="post" action="options.php">
 			<?php
 			settings_fields( 'wplng_mail' );
 			do_settings_sections( 'wplng_mail' );
@@ -104,85 +91,68 @@ function wplng_option_page_mail() {
 				}
 			}
 			?>
-			<table class="form-table wplng-form-table">
-				<tr>
-					<th scope="row"><span class="dashicons dashicons-email-alt"></span> <?php esc_html_e( 'Emails translation', 'wplingua' ); ?></th>
-					<td>
-						<p><strong><?php esc_html_e( 'Automatic Translation of Emails: ', 'wplingua' ); ?></strong></p>
+			<section class="wplng-card">
+				<?php
+				wplng_settings_heading(
+					'mail',
+					__( 'Automatic email translation', 'wplingua' ),
+					__( 'Use this for customer emails such as registration and order confirmations.', 'wplingua' )
+				);
+				?>
+				<div class="wplng-mail-toggle">
+					<label for="wplng_mail_enable">
+						<?php esc_html_e( 'Translate emails automatically', 'wplingua' ); ?>
+						<span class="wplng-pro-badge">PRO</span>
+					</label>
+					<button type="button" title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-mail"></button>
+					<input type="checkbox" id="wplng_mail_enable" name="wplng_mail_enable" value="1" <?php checked( $pro_is_enable && get_option( 'wplng_mail_enable' ) ); ?> <?php disabled( ! $pro_is_enable ); ?>>
+				</div>
 
-						<hr>
+				<div class="wplng-help-box" id="wplng-hb-feature-mail">
+					<p><?php esc_html_e( 'Emails sent from a translated page are automatically translated into the language of that page before being sent.', 'wplingua' ); ?></p>
+					<p><?php esc_html_e( 'Email translations are generated when each message is sent. They are not stored with your site translations. Use the dictionary to customize specific words or phrases.', 'wplingua' ); ?></p>
+				</div>
+				<p class="wplng-mail-note"><?php esc_html_e( 'Exclude site administrators and contact form notifications using the rules below.', 'wplingua' ); ?></p>
+				<?php if ( ! $pro_is_enable ) : ?>
+					<div class="wplng-mail-access">
+						<p><?php esc_html_e( 'This feature requires a STARTER or PREMIUM plan and the wpLingua PRO plugin to be installed and activated.', 'wplingua' ); ?></p>
+						<?php echo wplng_get_pro_link( '', '', 'button' ); ?>
+					</div>
+				<?php endif; ?>
+			</section>
 
-						<fieldset>
-							<input type="checkbox" id="wplng_mail_enable" name="wplng_mail_enable" value="1" <?php echo $checkbox_mail_enable_attr; ?>/>
-							<label for="wplng_mail_enable">PRO - <?php esc_html_e( 'Translate emails automatically', 'wplingua' ); ?></label> 
-							<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-mail"></span>
-						</fieldset>
-
-						<div class="wplng-help-box wplng-spacing-bottom" id="wplng-hb-feature-mail">
-							<p><strong><?php esc_html_e( 'Translate emails automatically', 'wplingua' ); ?></strong></p>
-							<hr>
-							<p><?php esc_html_e( 'Emails sent from a translated page are automatically translated into the language of that page before being sent.', 'wplingua' ); ?></p>
-							<p><?php esc_html_e( 'Email translations are generated on the fly and are not stored with your site`\'s translations. To customize or edit the translations used in emails, use the Dictionary Rules feature.', 'wplingua' ); ?></p>
-							<hr>
-							<p><?php esc_html_e( 'This feature requires a STARTER or PREMIUM plan and the wpLingua PRO plugin to be installed and activated.', 'wplingua' ); ?></p>
-
-							<?php echo wplng_get_pro_link( '<p>', '</p>' ); ?>
-						</div>
-
-						<hr>
-
-						<p><?php esc_html_e( 'This feature is intended for emails sent to your users, such as registration or order confirmations. It should not be used for emails sent to site administrators or contact form notifications.', 'wplingua' ); ?></p>
-
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><span class="dashicons dashicons-admin-users"></span> <?php esc_html_e( 'Exclude address', 'wplingua' ); ?></th>
-					<td>
-						<fieldset>
-							<label for="wplng_mail_exclude_address"><strong><?php esc_html_e( 'Email addresses to exclude from translation: ', 'wplingua' ); ?></strong></label>
-
-							<hr>
-
-							<p><?php esc_html_e( 'Enter one regular expression per line. Emails sent to matching addresses will not be translated. Examples: ', 'wplingua' ); ?></p>
-							
-							<ul>
-								<li><code>^admin@example\.com$</code> - <?php esc_html_e( 'Exclude mail address "admin@example.com"', 'wplingua' ); ?></li>
-								<li><code>admin@example\.com</code> - <?php esc_html_e( 'Exclude mail address containing "admin@example.com"', 'wplingua' ); ?></li>
-								<li><code>@example\.com$</code> - <?php esc_html_e( 'Exclude mail address ending with "@example.com"', 'wplingua' ); ?></li>
-							</ul>
-							<br>
-							<textarea name="wplng_mail_exclude_address" id="wplng_mail_exclude_address" rows="6" <?php echo $textarea_enable_attr; ?>><?php echo esc_textarea( $mail_exclude_address ); ?></textarea>
-						</fieldset>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><span class="dashicons dashicons-admin-links"></span> <?php esc_html_e( 'Exclude URL', 'wplingua' ); ?></th>
-					<td>
-						<fieldset>
-							<label for="wplng_mail_exclude_url"><strong><?php esc_html_e( 'URL to exclude from mail translation: ', 'wplingua' ); ?></strong></label>
-
-							<hr>
-
-							<p><?php esc_html_e( 'Enter one regular expression per line. Emails triggered from a matching page URL will not be translated. Examples: ', 'wplingua' ); ?></p>
-
-							<ul>
-								<li><code>^/contact/$</code> - <?php esc_html_e( 'Exclude URL "/contact/"', 'wplingua' ); ?></li>
-								<li><code>^/contact/</code> - <?php esc_html_e( 'Exclude URL starting with "/contact/"', 'wplingua' ); ?></li>
-								<li><code>/contact/$</code> - <?php esc_html_e( 'Exclude URL ending with "/contact/"', 'wplingua' ); ?></li>
-								<li><code>/contact/</code> - <?php esc_html_e( 'Exclude URL containing "/contact/"', 'wplingua' ); ?></li>
-							</ul>
-							<br>
-							<textarea name="wplng_mail_exclude_url" id="wplng_mail_exclude_url" rows="6" <?php echo $textarea_enable_attr; ?>><?php echo esc_textarea( $mail_exclude_url ); ?></textarea>
-						</fieldset>
-					</td>
-				</tr>
-				<tr class="wplng-tr-submit">
-					<th scope="row"><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Save', 'wplingua' ); ?></th>
-					<td>
-						<?php submit_button(); ?>
-					</td>
-				</tr>
-			</table>
+			<div class="wplng-exclusion-grid">
+				<?php
+				$label = __( 'One regular expression per line', 'wplingua' );
+				wplng_settings_exclusion_card(
+					'wplng_mail_exclude_address',
+					$mail_exclude_address,
+					'users',
+					__( 'Exclude recipients', 'wplingua' ),
+					__( 'Skip emails sent to matching addresses.', 'wplingua' ),
+					$label,
+					array(
+						'^admin@example\.com$' => __( 'Only this address', 'wplingua' ),
+						'admin@example\.com'   => __( 'Address contains this text', 'wplingua' ),
+						'@example\.com$'       => __( 'All addresses at this domain', 'wplingua' ),
+					),
+					! $pro_is_enable
+				);
+				wplng_settings_exclusion_card(
+					'wplng_mail_exclude_url',
+					$mail_exclude_url,
+					'link',
+					__( 'Exclude URLs', 'wplingua' ),
+					__( 'Skip emails triggered from matching pages.', 'wplingua' ),
+					$label,
+					wplng_settings_url_examples( '/contact/' ),
+					! $pro_is_enable
+				);
+				?>
+			</div>
+			<?php if ( $pro_is_enable ) : ?>
+				<?php wplng_settings_actions(); ?>
+			<?php endif; ?>
 		</form>
 	</div>
 	<?php

@@ -1,0 +1,150 @@
+@use "settings-variables" as vars;
+
+// Dictionary entries and URL rules share the same list and editor.
+#wpbody .wplng-entries-screen {
+    .wplng-card, .wplng-rule-link-edit, #wplng-new-rule-button {
+        scroll-margin-block: 60px 16px;
+    }
+
+    .wplng-entries-toolbar,
+    .wplng-rule-header,
+    .wplng-entry-actions,
+    .wplng-rule-action {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .wplng-entries-toolbar {
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: vars.$gap;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 16px;
+
+        .wplng-heading { flex: 1 1 320px; margin: 0; }
+    }
+
+    .wplng-entries-empty {
+        padding: 32px 16px;
+        background: var(--soft);
+        border-radius: var(--radius);
+        text-align: center;
+
+        h3 { font-size: 15px; font-weight: 650; }
+        p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    }
+
+    .wplng-flag {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+    }
+
+    #wplng_dictionary_entries,
+    #wplng_link_media_entries {
+        min-height: 150px;
+        font-family: vars.$mono;
+    }
+
+    .wplng-rule + .wplng-rule {
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+    }
+
+    .wplng-rule-name { font-size: 15px; font-weight: 650; }
+    .wplng-rule-mode {
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: vars.$purple-pale;
+        color: var(--purple);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .wplng-rule-action {
+        margin-inline-start: auto;
+        gap: 16px;
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 0;
+            border: 0;
+            background: none;
+            color: var(--purple);
+            font-size: 13px;
+            font-weight: 650;
+            &:hover { text-decoration: underline; }
+        }
+        .wplng-rule-link-remove {
+            color: var(--muted);
+            &:hover { color: var(--danger); }
+        }
+        .wplng-icon { width: 16px; height: 16px; }
+    }
+
+    .wplng-rule-values {
+        display: grid;
+        grid-template-columns: minmax(140px, 24%) minmax(0, 1fr);
+        gap: 10px 16px;
+        margin: 12px 0 0;
+        padding: 14px 16px;
+        background: var(--soft);
+        border-radius: var(--radius);
+
+        dt { font-weight: 650; }
+        dd { margin: 0; align-self: center; }
+    }
+
+    .wplng-rule-values dt,
+    .wplng-entry-field label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: vars.$label;
+    }
+
+    .wplng-entry-editor {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: vars.$gap 48px;
+        border-top: 1px solid var(--line);
+        padding-top: vars.$gap;
+    }
+
+    .wplng-entry-field label {
+        margin-bottom: 7px;
+        font-weight: 650;
+    }
+
+    .wplng-entry-targets > div + div { margin-top: 16px; }
+    .wplng-entry-actions { justify-content: flex-end; }
+    .wplng-entry-editor > .wplng-entry-actions {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--line);
+        padding-top: vars.$gap;
+    }
+
+    @media (max-width: vars.$stack) {
+        .wplng-entry-editor { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: vars.$small) {
+        .wplng-entries-toolbar .button { width: 100%; }
+        .wplng-rule-header { gap: 4px 10px; }
+        .wplng-rule-action { margin-inline-start: 0; flex-basis: 100%; }
+        .wplng-rule-values {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 4px;
+            padding: 12px;
+            dd + dt { margin-top: 10px; }
+        }
+        .wplng-entry-actions .button { flex: 1 1 auto; }
+    }
+}

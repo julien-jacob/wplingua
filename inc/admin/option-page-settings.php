@@ -13,90 +13,74 @@ if ( ! defined( 'WPINC' ) ) {
  */
 function wplng_option_page_settings() {
 
-	/**
-	 * Try to get API key data from API
-	 * (From cache if API can not be called
-	 */
-
-	$api_data = wplng_get_api_data( true );
-
-	/**
-	 * Show register screen if empty API data
-	 */
-
-	if ( empty( $api_data ) ) {
+	// The settings asset hook has already refreshed the API data.
+	if ( empty( wplng_get_api_data() ) ) {
 		wplng_option_page_register();
 		return;
 	}
 
-	$is_first = wplng_settings_part_first_use();
-	$form_css = '';
-
-	if ( $is_first ) {
-		$form_css = 'display: none !important;';
-	}
-
+	$is_first            = wplng_settings_part_first_use();
+	$language_selectable = 'all' === wplng_get_api_language_website();
 	?>
-
-
-	<div class="wrap">
-
-		<header id="wplng-option-page-header">
-			<h1 class="wplng-option-page-title"><span class="dashicons dashicons-translation"></span> <?php esc_html_e( 'wpLingua - General settings', 'wplingua' ); ?></h1>
-			<?php echo wplng_option_page_settings_menu( $is_first ); ?>
-		</header>
-
-		<hr class="wp-header-end">
-
-		<form 
-			method="post" 
-			action="options.php" 
-			id="wplng-option-settings-form" 
-			style="<?php echo esc_attr( $form_css ); ?>"
-		>
+	<div class="wrap wplng-settings-screen">
+		<?php
+		wplng_settings_header(
+			__( 'General settings', 'wplingua' ),
+			__( 'Manage your languages, translations and SEO.', 'wplingua' ),
+			'wplng-option-settings-form',
+			true,
+			$is_first
+		);
+		?>
+		<form method="post" action="options.php" id="wplng-option-settings-form" 
+		<?php
+		if ( $is_first ) :
+			?>
+			style="display: none;"<?php endif; ?>>
 			<?php
 			settings_fields( 'wplng_settings' );
 			do_settings_sections( 'wplng_settings' );
 			?>
 
-			<table class="form-table wplng-form-table">
-				<tr>
-					<th scope="row"><span class="dashicons dashicons-location"></span> <?php esc_html_e( 'Website language', 'wplingua' ); ?></th>
-					<td class="wplng-flex-container">
-						<?php wplng_settings_part_language_website(); ?>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><span class="dashicons dashicons-location-alt"></span> <?php esc_html_e( 'Translated languages', 'wplingua' ); ?></th>
-					<td class="wplng-flex-container">
-						<?php wplng_settings_part_languages_target(); ?>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><span class="dashicons dashicons-admin-settings"></span> <?php esc_html_e( 'Features', 'wplingua' ); ?></th>
-					<td>
-						<?php wplng_settings_part_features(); ?>
-					</td>
-				</tr>
-				<tr class="wplng-flex-container">
-					<th scope="row"><span class="dashicons dashicons-admin-network"></span> <?php esc_html_e( 'API Key', 'wplingua' ); ?></th>
-					<td>
-						<?php wplng_settings_part_api_key(); ?>
-					</td>
-				</tr>
-				<tr class="wplng-flex-container">
-					<th scope="row"><span class="dashicons dashicons-admin-generic"></span> <?php esc_html_e( 'Translation engine', 'wplingua' ); ?></th>
-					<td>
-						<?php wplng_settings_part_translation_engine(); ?>
-					</td>
-				</tr>
-				<tr class="wplng-tr-submit">
-					<th scope="row"><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Save', 'wplingua' ); ?></th>
-					<td>
-						<?php submit_button(); ?>
-					</td>
-				</tr>
-			</table>
+			<section class="wplng-card">
+				<?php wplng_settings_heading( 'globe', __( 'Languages', 'wplingua' ), __( 'Choose your site language and translation targets.', 'wplingua' ) ); ?>
+				<div class="wplng-language-grid">
+					<p class="wplng-label">
+						<?php if ( $language_selectable ) : ?>
+							<label for="wplng_website_language"><?php esc_html_e( 'Original website language', 'wplingua' ); ?></label>
+						<?php else : ?>
+							<?php esc_html_e( 'Original website language, defined by API key: ', 'wplingua' ); ?>
+							<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-language-website"></span>
+						<?php endif; ?>
+					</p>
+					<div class="wplng-source"><?php wplng_settings_part_language_website( $language_selectable ); ?></div>
+					<p class="wplng-label"><?php esc_html_e( 'Translated languages', 'wplingua' ); ?></p>
+					<div class="wplng-targets"><?php wplng_settings_part_languages_target(); ?></div>
+				</div>
+			</section>
+
+			<section class="wplng-card">
+				<?php
+				wplng_settings_heading( 'sliders', __( 'Features', 'wplingua' ), __( 'Configure how translations appear and are indexed.', 'wplingua' ) );
+				wplng_settings_part_features();
+				?>
+			</section>
+
+			<div class="wplng-connections">
+				<section class="wplng-card wplng-flex-container">
+					<?php
+					wplng_settings_heading( 'key', __( 'API connection', 'wplingua' ), __( 'Manage your wpLingua API key.', 'wplingua' ) );
+					wplng_settings_part_api_key();
+					?>
+				</section>
+				<section class="wplng-card">
+					<?php
+					wplng_settings_heading( 'cpu', __( 'Translation engine', 'wplingua' ), __( 'Select the automatic translation provider.', 'wplingua' ) );
+					wplng_settings_part_translation_engine();
+					?>
+				</section>
+			</div>
+			<?php wplng_settings_actions(); ?>
 		</form>
 	</div>
 	<?php
@@ -201,28 +185,17 @@ function wplng_settings_part_first_use() {
 /**
  * Print HTML subsection of Option page : wpLingua Settings - Website language
  *
+ * @param bool $language_selectable Whether the API key allows selecting the source language.
  * @return void
  */
-function wplng_settings_part_language_website() {
+function wplng_settings_part_language_website( $language_selectable ) {
 
-	$api_language_website = wplng_get_api_language_website();
-
-	if ( 'all' !== $api_language_website ) {
-		echo '<fieldset style="display: none;">';
+	if ( $language_selectable ) {
+		echo '<div class="wplng-source-control"><span id="wplng-website-language" aria-hidden="true"><img src="' . esc_url( wplng_get_language_website_flag() ) . '" id="wplng-website-flag" alt=""></span>';
 	} else {
-		echo '<fieldset>';
+		// Keep the fixed language in the form for submission and the flag editor.
+		echo '<div hidden>';
 	}
-
-	echo '<div class="wplng-flex-row">';
-	echo '<div class="wplng-flex-item">';
-	echo '<label for="wplng_website_language">';
-	echo '<strong>';
-	esc_html_e( 'Original website language: ', 'wplingua' );
-	echo ' </strong>';
-	echo '</label>';
-	echo '</div>'; // End .wplng-flex-item
-
-	echo '<div class="wplng-flex-item">';
 	echo '<select id="wplng_website_language" name="wplng_website_language" class="wplng-width-full">';
 	$website_language_saved = true;
 	if ( empty( wplng_get_language_website_id() ) ) {
@@ -250,26 +223,13 @@ function wplng_settings_part_language_website() {
 	}
 
 	echo '</select>';
-	echo '</div>'; // End .wplng-flex-item
-	echo '</div>'; // End .wplng-flex-row
-	echo '<hr>';
-	echo '</fieldset>';
+	echo '</div>';
 
-	if ( 'all' !== $api_language_website ) {
-		echo '<p>';
-		echo '<strong>';
-		esc_html_e( 'Original website language, defined by API key: ', 'wplingua' );
-		echo ' </strong>';
-		echo '<span';
-		echo ' title="' . esc_attr__( 'Click to expand', 'wplingua' ) . '"';
-		echo ' wplng-help-box="#wplng-hb-language-website"';
-		echo '></span>';
-		echo ' </p>';
-
+	if ( ! $language_selectable ) {
 		echo '<div class="wplng-help-box" id="wplng-hb-language-website">';
 		echo '<p>';
 		echo esc_html__( 'This is the language of your website, defined by the associated API key. Make sure your website language is also correctly set in WordPress options (Settings ➔ General ➔ Website Language).', 'wplingua' );
-		echo '<hr>';
+		echo '</p><hr><p>';
 		echo esc_html__( 'If you have mistakenly selected the wrong language, you can delete the API key in the site options below and request a new API key.', 'wplingua' );
 		echo '</p>';
 		echo '</div>';
@@ -278,14 +238,16 @@ function wplng_settings_part_language_website() {
 
 	<div id="wplng-flags-radio-original-website-custom"><?php esc_html_e( 'Custom', 'wplingua' ); ?></div>
 
-	<div id="wplng-website-language-box">
+	<div id="wplng-website-language-box" class="<?php echo $language_selectable ? 'wplng-source-selectable' : ''; ?>">
 
 		<div class="wplng-website-language-displayed">
+			<?php if ( ! $language_selectable ) : ?>
 			<div id="wplng-website-language" class="wplng-website-language-left">
-				<img src="<?php echo esc_url( wplng_get_language_website_flag() ); ?>" id="wplng-website-flag"><?php echo isset( $website_language['name'] ) ? esc_html( $website_language['name'] ) : ''; ?>
+				<img src="<?php echo esc_url( wplng_get_language_website_flag() ); ?>" id="wplng-website-flag" alt=""><?php echo isset( $website_language['name'] ) ? esc_html( $website_language['name'] ) : ''; ?>
 			</div>
+			<?php endif; ?>
 			<div class="wplng-target-language-right">
-				<a href="javascript:void(0);" id="wplng-website-lang-update-flag"><?php esc_html_e( 'Edit', 'wplingua' ); ?></a>
+				<a href="javascript:void(0);" id="wplng-website-lang-update-flag"><?php echo wplng_settings_icon( 'edit' ); ?> <?php esc_html_e( 'Edit', 'wplingua' ); ?></a>
 			</div>
 		</div>
 
@@ -317,27 +279,6 @@ function wplng_settings_part_languages_target() {
 	$languages_target = wplng_get_languages_target_simplified();
 
 	?>
-	<fieldset id="fieldset-add-target-language" class="wplng-flex-row">
-
-		<div id="wplng_add_new_target_language_message" style="display: none !important;"><?php esc_html_e( 'Important: space out the addition of new languages ​​by at least ten days and browse your site for the first time in the added languages. This promotes better indexing by search engines, reduces the load on your server and minimizes the risk of slowdowns on your site.', 'wplingua' ); ?></div>
-
-		<div class="wplng-flex-item">
-			<label for="wplng_add_new_target_language">
-				<strong><?php esc_html_e( 'Add new target Language: ', 'wplingua' ); ?></strong>
-			</label>
-		</div>
-		
-
-		<div class="wplng-flex-item">
-			<select id="wplng_add_new_target_language" name="wplng_add_new_target_language"></select>
-			<a class="button button-primary wplng-icon-button" id="wplng-target-lang-add" title="<?php esc_html_e( 'Add language', 'wplingua' ); ?>" href="javascript:void(0);">
-				<span class="dashicons dashicons-insert"></span>
-			</a>
-		</div>
-	</fieldset>
-
-	<hr id="wplng-languages-target-separator">
-
 	<div id="wplng-target-language-template">
 		<div class="wplng-target-language">
 
@@ -349,8 +290,8 @@ function wplng_settings_part_languages_target() {
 				<div class="wplng-target-language-right">
 					<a href="javascript:void(0);" class="wplng-target-lang-move-up" wplng-target-lang="[LANG]" title="<?php esc_attr_e( 'Move up', 'wplingua' ); ?>"><span class="dashicons dashicons-arrow-up-alt2"></span></a>
 					<a href="javascript:void(0);" class="wplng-target-lang-move-down" wplng-target-lang="[LANG]" title="<?php esc_attr_e( 'Move down', 'wplingua' ); ?>"><span class="dashicons dashicons-arrow-down-alt2"></span></a>
-					<a href="javascript:void(0);" class="wplng-target-lang-update-flag" wplng-target-lang="[LANG]"><?php esc_html_e( 'Edit', 'wplingua' ); ?></a>
-					<a href="javascript:void(0);" class="wplng-target-lang-remove" wplng-target-lang="[LANG]"><?php esc_html_e( 'Remove', 'wplingua' ); ?></a>
+					<a href="javascript:void(0);" class="wplng-target-lang-update-flag" wplng-target-lang="[LANG]"><?php echo wplng_settings_icon( 'edit' ); ?> <?php esc_html_e( 'Edit', 'wplingua' ); ?></a>
+					<a href="javascript:void(0);" class="wplng-target-lang-remove" title="<?php esc_attr_e( 'Remove', 'wplingua' ); ?>" wplng-target-lang="[LANG]"><?php echo wplng_settings_icon( 'close' ); ?><span class="screen-reader-text"><?php esc_html_e( 'Remove', 'wplingua' ); ?></span></a>
 				</div>
 			</div>
 
@@ -373,14 +314,30 @@ function wplng_settings_part_languages_target() {
 	</div>
 
 	<div id="wplng-target-languages-container">
-		<p><strong><?php esc_html_e( 'Target languages enabled: ', 'wplingua' ); ?></strong></p>
 		<div id="wplng-target-languages-list"></div>
-		<textarea name="wplng_target_languages" id="wplng_target_languages"><?php echo esc_textarea( wp_json_encode( $languages_target, true ) ); ?></textarea>
+		<textarea name="wplng_target_languages" id="wplng_target_languages"><?php echo esc_textarea( wp_json_encode( $languages_target ) ); ?></textarea>
 	</div>
 
-	<hr>
+	<fieldset id="fieldset-add-target-language">
 
-	<div>
+		<div id="wplng_add_new_target_language_message" style="display: none !important;"><?php esc_html_e( 'Important: space out the addition of new languages ​​by at least ten days and browse your site for the first time in the added languages. This promotes better indexing by search engines, reduces the load on your server and minimizes the risk of slowdowns on your site.', 'wplingua' ); ?></div>
+
+		<div class="screen-reader-text">
+			<label for="wplng_add_new_target_language">
+				<strong><?php esc_html_e( 'Add new target Language: ', 'wplingua' ); ?></strong>
+			</label>
+		</div>
+
+
+		<div class="wplng-control-row">
+			<select id="wplng_add_new_target_language" name="wplng_add_new_target_language"></select>
+			<a class="button button-primary wplng-icon-button" id="wplng-target-lang-add" title="<?php esc_html_e( 'Add language', 'wplingua' ); ?>" href="javascript:void(0);">
+				<?php echo wplng_settings_icon( 'plus' ); ?> <?php esc_html_e( 'Add language', 'wplingua' ); ?>
+			</a>
+		</div>
+	</fieldset>
+
+	<div class="wplng-upgrade">
 		<?php esc_html_e( 'Access more target languages by upgrading your API key.', 'wplingua' ); ?>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-language-adding"></span>
 	</div>
@@ -437,13 +394,15 @@ function wplng_settings_part_features() {
 	// ------------------------------------------------------------------------
 
 	?>
-	<p><strong><?php esc_html_e( 'SEO features: ', 'wplingua' ); ?></strong></p>
+	<div class="wplng-feature-grid">
+	<section class="wplng-feature-group">
+		<h3><?php echo wplng_settings_icon( 'chart' ); ?> <?php esc_html_e( 'SEO & indexing', 'wplingua' ); ?></h3>
 
 	<hr>
 
 	<fieldset>
 		<input type="checkbox" id="wplng_hreflang" name="wplng_hreflang" value="1" <?php checked( 1, get_option( 'wplng_hreflang', 1 ), true ); ?>/>
-		<label for="wplng_hreflang"><?php esc_html_e( 'Add hreflang tags to translated pages', 'wplingua' ); ?></label> 
+		<label for="wplng_hreflang"><?php esc_html_e( 'Hreflang tags', 'wplingua' ); ?><small><?php esc_html_e( 'Add alternate language links.', 'wplingua' ); ?></small></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-hreflang"></span>
 	</fieldset>
 
@@ -455,7 +414,7 @@ function wplng_settings_part_features() {
 
 	<fieldset>
 		<input type="checkbox" id="wplng_sitemap_xml" name="wplng_sitemap_xml" value="1" <?php checked( 1, $pro_is_enable && get_option( 'wplng_sitemap_xml', 1 ), true ); ?> <?php disabled( false, $pro_is_enable, true ); ?>/>
-		<label for="wplng_sitemap_xml">PRO - <?php esc_html_e( 'Enable multilingual XML Sitemap', 'wplingua' ); ?></label> 
+		<label for="wplng_sitemap_xml"><?php esc_html_e( 'Multilingual XML sitemap', 'wplingua' ); ?> <span class="wplng-pro-badge">PRO</span><small><?php esc_html_e( 'Include translated pages in sitemaps.', 'wplingua' ); ?></small></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-sitemap-xml"></span>
 	</fieldset>
 
@@ -471,7 +430,7 @@ function wplng_settings_part_features() {
 
 	<fieldset>
 		<input type="checkbox" id="wplng_sitemap_xsl_override" name="wplng_sitemap_xsl_override" value="1" <?php checked( 1, $pro_is_enable && get_option( 'wplng_sitemap_xsl_override', false ), true ); ?> <?php disabled( false, $pro_is_enable, true ); ?>/>
-		<label for="wplng_sitemap_xsl_override">PRO - <?php esc_html_e( 'Use wpLingua design for XML Sitemap', 'wplingua' ); ?></label> 
+		<label for="wplng_sitemap_xsl_override"><?php esc_html_e( 'wpLingua sitemap design', 'wplingua' ); ?> <span class="wplng-pro-badge">PRO</span></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-sitemap-xsl"></span>
 	</fieldset>
 
@@ -495,13 +454,15 @@ function wplng_settings_part_features() {
 	?>
 	<hr>
 
-	<p><strong><?php esc_html_e( 'Translation Features: ', 'wplingua' ); ?></strong></p>
+	</section>
+	<section class="wplng-feature-group">
+		<h3><?php echo wplng_settings_icon( 'translate' ); ?> <?php esc_html_e( 'Translation', 'wplingua' ); ?></h3>
 
 	<hr>
 
 	<fieldset>
 		<input type="checkbox" id="wplng_commercial_use" name="wplng_commercial_use" value="1" <?php checked( 1, $pro_is_enable, true ); ?> disabled="disabled"/>
-		<label for="wplng_commercial_use">PRO - <?php esc_html_e( 'Enable WooCommerce Compatibility', 'wplingua' ); ?></label> 
+		<label for="wplng_commercial_use"><?php esc_html_e( 'WooCommerce compatibility', 'wplingua' ); ?> <span class="wplng-pro-badge">PRO</span></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-commercial"></span>
 	</fieldset>
 
@@ -515,7 +476,7 @@ function wplng_settings_part_features() {
 
 	<fieldset>
 		<input type="checkbox" id="wplng_translate_search" name="wplng_translate_search" value="1" <?php checked( 1, $search_is_allow && get_option( 'wplng_translate_search' ), true ); ?> <?php disabled( false, $search_is_allow, true ); ?>/>
-		<label for="wplng_translate_search">PRO - <?php esc_html_e( 'Search from translated languages', 'wplingua' ); ?></label> 
+		<label for="wplng_translate_search"><?php esc_html_e( 'Search translated content', 'wplingua' ); ?> <span class="wplng-pro-badge">PRO</span></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-search"></span>
 	</fieldset>
 
@@ -529,7 +490,7 @@ function wplng_settings_part_features() {
 
 	<fieldset>
 		<input type="checkbox" id="wplng_browser_language_redirect_checkbox" name="wplng_browser_language_redirect_checkbox" value="1" <?php disabled( false, $pro_is_enable, true ); ?>/> 
-		<label for="wplng_browser_language_redirect_checkbox">PRO - <?php esc_html_e( 'Enable redirection based on the web browser\'s language', 'wplingua' ); ?></label> 
+		<label for="wplng_browser_language_redirect_checkbox"><?php esc_html_e( 'Browser language redirect', 'wplingua' ); ?> <span class="wplng-pro-badge">PRO</span></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-browser-language-redirect"></span>
 
 		<div class="wplng-help-box" id="wplng-hb-feature-browser-language-redirect">
@@ -594,13 +555,16 @@ function wplng_settings_part_features() {
 
 	<hr>
 	
-	<p><strong><?php esc_html_e( 'Features for editors: ', 'wplingua' ); ?></strong></p>
+	</section>
+	</div>
+	<section class="wplng-feature-editor">
+		<h3><?php echo wplng_settings_icon( 'edit' ); ?> <?php esc_html_e( 'Editor tools', 'wplingua' ); ?></h3>
 
 	<hr>
 
 	<fieldset>
 		<input type="checkbox" id="wplng_load_in_progress" name="wplng_load_in_progress" value="1" <?php checked( 1, get_option( 'wplng_load_in_progress' ), true ); ?>/>
-		<label for="wplng_load_in_progress"><?php esc_html_e( 'Translation progress bar for editors', 'wplingua' ); ?></label> 
+		<label for="wplng_load_in_progress"><?php esc_html_e( 'Show translation progress to editors.', 'wplingua' ); ?></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-load-in-progress"></span>
 	</fieldset>
 
@@ -610,6 +574,7 @@ function wplng_settings_part_features() {
 		<p><?php esc_html_e( 'Activate a progress bar when a page requires the generation of more than 10 new string translations. This feature only applies to connected editors.', 'wplingua' ); ?></p>
 	</div>
 
+	</section>
 	<?php
 }
 
@@ -625,13 +590,7 @@ function wplng_settings_part_api_key() {
 
 	?>
 	<fieldset>
-		<p><label for="wplng_api_key"><strong><?php esc_html_e( 'wpLingua API key: ', 'wplingua' ); ?></strong></label></p>
-
-		<hr>
-
-		<p>
-			<?php esc_html_e( 'The API key connects the website to wpLingua\'s online services and automatic translation generators.', 'wplingua' ); ?> 
-			<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-api-key"></span>
+		<p><label for="wplng_api_key"><strong><?php esc_html_e( 'wpLingua API key', 'wplingua' ); ?></strong></label> <span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-api-key"></span>
 		</p>
 
 		<div class="wplng-help-box" id="wplng-hb-api-key">
@@ -643,22 +602,24 @@ function wplng_settings_part_api_key() {
 
 		<hr>
 
-		<input type="text" id="wplng-api-key-fake" value="●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●" disabled></input>
+		<div class="wplng-control-row">
+			<input type="text" id="wplng-api-key-fake" value="●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●" disabled>
 
-		<input type="text" name="wplng_api_key" id="wplng_api_key" value="<?php echo esc_attr( wplng_get_api_key() ); ?>" style="display: none;"></input>
+			<input type="text" name="wplng_api_key" id="wplng_api_key" autocomplete="off" spellcheck="false" value="<?php echo esc_attr( wplng_get_api_key() ); ?>" style="display: none;">
 
-		<a class="button button-primary wplng-icon-button" id="wplng-api-key-show" href="javascript:void(0);" title="<?php esc_html_e( 'Show API key', 'wplingua' ); ?>"><span class="dashicons dashicons-visibility"></span></a>
+			<a class="button button-primary wplng-icon-button" id="wplng-api-key-show" href="javascript:void(0);" title="<?php esc_attr_e( 'Show API key', 'wplingua' ); ?>"><?php echo wplng_settings_icon( 'eye' ); ?></a>
 
-		<a class="button button-primary wplng-icon-button" id="wplng-api-key-hide" href="javascript:void(0);" title="<?php esc_html_e( 'Hide API key', 'wplingua' ); ?>" style="display: none;"><span class="dashicons dashicons-hidden"></span></a>
+			<a class="button button-primary wplng-icon-button" id="wplng-api-key-hide" href="javascript:void(0);" title="<?php esc_attr_e( 'Hide API key', 'wplingua' ); ?>" style="display: none;"><?php echo wplng_settings_icon( 'hidden' ); ?></a>
+		</div>
 	</fieldset>
 
 	<?php if ( ! empty( $data['plan'] ) && is_string( $data['plan'] ) ) : ?>
 		
 		<hr>
-		<div class="wplng-flex-row">
+		<div class="wplng-flex-row wplng-plan">
 
 			<div class="wplng-flex-item">
-				<p><?php esc_html_e( 'wpLingua plan: ', 'wplingua' ); ?></p>
+				<p><?php esc_html_e( 'Current plan', 'wplingua' ); ?></p>
 			</div>
 
 			<div class="wplng-flex-item">
@@ -731,13 +692,7 @@ function wplng_settings_part_translation_engine() {
 
 	?>
 	<fieldset>
-		<p><label for="wplng_translation_engine"><strong><?php esc_html_e( 'Automatic translation engine: ', 'wplingua' ); ?></strong></label></p>
-
-		<hr>
-
-		<p>
-			<?php esc_html_e( 'The translation engine generates the automatic translations of your website.', 'wplingua' ); ?> 
-			<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-translation-engine"></span>
+		<p><label for="wplng_translation_engine"><strong><?php esc_html_e( 'Automatic translation provider', 'wplingua' ); ?></strong></label> <span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-translation-engine"></span>
 		</p>
 
 		<div class="wplng-help-box" id="wplng-hb-translation-engine">
@@ -784,13 +739,15 @@ function wplng_settings_part_translation_engine() {
 				</label>
 			</p>
 
-			<input type="text" class="wplng-engine-key-fake" value="<?php echo esc_attr( str_repeat( '●', strlen( $api_key ) ) ); ?>" placeholder="<?php esc_attr_e( 'Click on the eye to enter your key', 'wplingua' ); ?>" disabled></input>
+			<div class="wplng-control-row">
+				<input type="text" class="wplng-engine-key-fake" value="<?php echo esc_attr( str_repeat( '●', strlen( $api_key ) ) ); ?>" placeholder="<?php esc_attr_e( 'Click on the eye to enter your key', 'wplingua' ); ?>" disabled>
 
-			<input type="text" name="<?php echo esc_attr( $engine_data['option'] ); ?>" id="<?php echo esc_attr( $engine_data['option'] ); ?>" class="wplng-engine-key-input" value="<?php echo esc_attr( $api_key ); ?>" autocomplete="off" spellcheck="false" style="display: none;"></input>
+				<input type="text" name="<?php echo esc_attr( $engine_data['option'] ); ?>" id="<?php echo esc_attr( $engine_data['option'] ); ?>" class="wplng-engine-key-input" value="<?php echo esc_attr( $api_key ); ?>" autocomplete="off" spellcheck="false" style="display: none;">
 
-			<a class="button button-primary wplng-icon-button wplng-engine-key-show" href="javascript:void(0);" title="<?php esc_attr_e( 'Show API key', 'wplingua' ); ?>"><span class="dashicons dashicons-visibility"></span></a>
+				<a class="button button-primary wplng-icon-button wplng-engine-key-show" href="javascript:void(0);" title="<?php esc_attr_e( 'Show API key', 'wplingua' ); ?>"><?php echo wplng_settings_icon( 'eye' ); ?></a>
 
-			<a class="button button-primary wplng-icon-button wplng-engine-key-hide" href="javascript:void(0);" title="<?php esc_attr_e( 'Hide API key', 'wplingua' ); ?>" style="display: none;"><span class="dashicons dashicons-hidden"></span></a>
+				<a class="button button-primary wplng-icon-button wplng-engine-key-hide" href="javascript:void(0);" title="<?php esc_attr_e( 'Hide API key', 'wplingua' ); ?>" style="display: none;"><?php echo wplng_settings_icon( 'hidden' ); ?></a>
+			</div>
 
 			<?php if ( '' !== $api_key && ! preg_match( $engine_data['regex'], $api_key ) ) : ?>
 				<p style="color: #cc1818;"><?php esc_html_e( 'The format of this key is not valid: the wpLingua engine is used instead.', 'wplingua' ); ?></p>

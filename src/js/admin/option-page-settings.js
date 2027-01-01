@@ -92,6 +92,7 @@ jQuery(document).ready(function ($) {
                 $("#wplng-notice-first-loading-loaded").slideDown();
                 wplngLaunchConfetti();
                 $("#wplng-option-settings-form").slideDown();
+                $(".wplng-hero-save").show();
                 $(".wplng-option-page-menu").slideDown();
                 $("#toplevel_page_wplingua-settings .wp-submenu-wrap").slideDown();
                 
@@ -206,15 +207,6 @@ jQuery(document).ready(function ($) {
             $("#fieldset-add-target-language").show();
         }
 
-        if (
-            $("#fieldset-add-target-language").is(":visible")
-            && $("#wplng-target-languages-container").is(":visible")
-        ) {
-            $("#wplng-languages-target-separator").show();
-        } else {
-            $("#wplng-languages-target-separator").hide();
-        }
-
         return languagesOptionsHTML;
     }
 
@@ -300,9 +292,9 @@ jQuery(document).ready(function ($) {
     }
 
 
-    function wplngGetTargetLanguagesListHTML() {
+    function renderTargetLanguages() {
 
-        let html = "";
+        const rows = [];
         let htmlTemplate = $("#wplng-target-language-template").html();
 
         // Process languages in the order they appear in wplngTargetLanguages
@@ -336,7 +328,7 @@ jQuery(document).ready(function ($) {
                     checked = " checked";
                     flagCustomChecked = "";
                     flagFirstChecked = false;
-                    value = flag.flag;
+                    targetFlagUrl = flag.flag;
                 }
 
                 flagsRadiosHTML +=
@@ -381,9 +373,7 @@ jQuery(document).ready(function ($) {
             htmlElement = htmlElement.replaceAll("[PRIVATE_INPUT]", inputPrivate);
             htmlElement = htmlElement.replaceAll("[NAME]", language.name);
             htmlElement = htmlElement.replaceAll("[LANG]", language.id);
-            let htmlFlag =
-                '<img src="' + targetFlagUrl + '" class="wplng-target-flag">';
-            htmlElement = htmlElement.replaceAll("[FLAG]", htmlFlag);
+            htmlElement = htmlElement.replaceAll("[FLAG]", '<img class="wplng-target-flag" alt="">');
             htmlElement = htmlElement.replaceAll("[FLAGS_OPTIONS]", flagsRadiosHTML);
 
             if (isPrivate) {
@@ -394,7 +384,6 @@ jQuery(document).ready(function ($) {
             }
 
             // Add ordering attributes and visibility classes for arrows
-            let orderClass = '';
             let arrowsVisibility = '';
 
             if (wplngTargetLanguages.length > 1) {
@@ -421,7 +410,7 @@ jQuery(document).ready(function ($) {
                 'class="wplng-target-language wplng-is-private ' + arrowsVisibility + '"'
             );
 
-            let htmlInput = '<input type="url" class="wplng-target-subflag" wplng-target-lang="' + language.id + '" value="' + targetLang.flag + '" />';
+            let htmlInput = '<input type="url" class="wplng-target-subflag" wplng-target-lang="' + language.id + '" />';
             htmlElement = htmlElement.replaceAll("[INPUT]", htmlInput);
 
             if (flagCustomChecked == "") {
@@ -436,25 +425,15 @@ jQuery(document).ready(function ($) {
                 );
             }
 
-            html += htmlElement;
+            // Set user-provided URLs as attributes, outside the HTML template.
+            const row = $(htmlElement.trim());
+            row.find(".wplng-target-flag").attr("src", targetFlagUrl);
+            row.find(".wplng-target-subflag").attr("value", targetFlagUrl);
+            rows.push(row[0]);
         });
 
-        if ("" == html) {
-            $("#wplng-target-languages-container").hide();
-        } else {
-            $("#wplng-target-languages-container").show();
-        }
-
-        if (
-            $("#fieldset-add-target-language").is(":visible")
-            && $("#wplng-target-languages-container").is(":visible")
-        ) {
-            $("#wplng-languages-target-separator").show();
-        } else {
-            $("#wplng-languages-target-separator").hide();
-        }
-
-        return html;
+        $("#wplng-target-languages-list").empty().append(rows);
+        $("#wplng-target-languages-container").toggle(rows.length > 0);
     }
 
 
@@ -496,7 +475,7 @@ jQuery(document).ready(function ($) {
         (event) => {
 
             let newTargetLanguages = [];
-            let removed = $(event.target).attr("wplng-target-lang");
+            let removed = $(event.currentTarget).attr("wplng-target-lang");
 
             wplngTargetLanguages.forEach((language) => {
                 if (language.id != removed) {
@@ -569,6 +548,7 @@ jQuery(document).ready(function ($) {
         } else {
             $("#wplng-website-flag-container").slideUp("fast");
             $("#wplng_website_flag").val($(this).val());
+            $("#wplng-website-flag").attr("src", $(this).val());
         }
     });
 
@@ -598,83 +578,48 @@ jQuery(document).ready(function ($) {
             $(selectorSubflagContainer).slideUp("fast");
             $(".wplng-target-subflag[wplng-target-lang=" + selectedFlagId + "]").val(selectedFlagVal);
 
-            let newTargetLanguages = [];
-            wplngTargetLanguages.forEach(language => {
-                if (language.id == selectedFlagId) {
-                    newTargetLanguages.push({
-                        "id": language.id,
-                        "flag": selectedFlagVal
-                    });
-                } else {
-                    newTargetLanguages.push(language);
-                }
-            });
-
-            wplngTargetLanguages = newTargetLanguages;
-            $("#wplng_target_languages").val(JSON.stringify(newTargetLanguages));
+            updateTargetLanguage(selectedFlagId, { flag: selectedFlagVal });
+            $(this).closest(".wplng-target-language").find(".wplng-target-flag").attr("src", selectedFlagVal);
         }
     });
 
-
-    $('#wplng-target-languages-list').on("click", "input[type=checkbox]", function () {
-
-        let languageId = $(this).attr("wplng-target-lang");
-        let isPrivate = $(this).is(":checked");
-
-        if (isPrivate) {
-            $(this).parents(".wplng-target-language").addClass("wplng-is-private");
-        } else {
-            $(this).parents(".wplng-target-language").removeClass("wplng-is-private");
+    // Changing the flag must not discard privacy or other language settings.
+    function updateTargetLanguage(id, changes) {
+        const language = wplngTargetLanguages.find(item => item.id === id);
+        if (language) {
+            Object.assign(language, changes);
+            $("#wplng_target_languages").val(JSON.stringify(wplngTargetLanguages)).trigger("change");
         }
+    }
 
-        console.log($(this).parents(".wplng-target-language"));
-
-        let newTargetLanguages = [];
-        wplngTargetLanguages.forEach(language => {
-            if (language.id == languageId) {
-                newTargetLanguages.push({
-                    "id": language.id,
-                    "flag": language.flag,
-                    "private": isPrivate
-                });
-            } else {
-                newTargetLanguages.push(language);
-            }
-        });
-
-        wplngTargetLanguages = newTargetLanguages;
-        $("#wplng_target_languages").val(JSON.stringify(newTargetLanguages));
+    $("#wplng-target-languages-list").on("change", "input[type=checkbox]", function () {
+        $(this).closest(".wplng-target-language").toggleClass("wplng-is-private", this.checked);
+        updateTargetLanguage($(this).attr("wplng-target-lang"), { private: this.checked });
     });
-
 
     $("#wplng-target-languages-list").on("input", ".wplng-target-subflag", function () {
-
-        let selectedFlagId = $(this).attr("wplng-target-lang");
-        let selectedFlagVal = $(this).val();
-        let newTargetLanguages = [];
-
-        wplngTargetLanguages.forEach(language => {
-            if (language.id == selectedFlagId) {
-                newTargetLanguages.push({
-                    "id": language.id,
-                    "flag": selectedFlagVal
-                });
-            } else {
-                newTargetLanguages.push(language);
-            }
-        });
-
-        wplngTargetLanguages = newTargetLanguages;
-        $("#wplng_target_languages").val(JSON.stringify(newTargetLanguages));
+        updateTargetLanguage($(this).attr("wplng-target-lang"), { flag: this.value });
     });
 
+    // Preview custom URLs once editing is complete, not on every keystroke.
+    $("#wplng_website_flag").on("change", function () {
+        if (this.value && this.validity.valid) {
+            $("#wplng-website-flag").attr("src", this.value);
+        }
+    });
+
+    $("#wplng-target-languages-list").on("change", ".wplng-target-subflag", function () {
+        if (this.value && this.validity.valid) {
+            $(this).closest(".wplng-target-language").find(".wplng-target-flag").attr("src", this.value);
+        }
+    });
 
     function wplngUpdateOptionPage() {
         $("#wplng_website_language").html(wplngGetOptionsWebsiteLanguageHTML());
         $("#wplng_add_new_target_language").html(wplngGetOptionsTargetLanguagesHTML());
         $("#wplng-flags-radio-original-website").html(wplngGetWebsiteLanguageFlagsHTML());
-        $("#wplng-target-languages-list").html(wplngGetTargetLanguagesListHTML());
-        $("#wplng_target_languages").val(JSON.stringify(wplngTargetLanguages));
+        renderTargetLanguages();
+        $("#wplng_target_languages").val(JSON.stringify(wplngTargetLanguages)).trigger("change");
     }
 
     wplngUpdateOptionPage();

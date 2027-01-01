@@ -44,6 +44,7 @@ require_once WPLNG_PLUGIN_DIR . '/inc/admin/admin-bar.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/admin/admin.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/admin/assets.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/admin/switcher-nav-menu.php';
+require_once WPLNG_PLUGIN_DIR . '/inc/admin/option-page-entries.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/admin/option-page-dictionary.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/admin/option-page-exclusions.php';
 require_once WPLNG_PLUGIN_DIR . '/inc/admin/option-page-link-media.php';
