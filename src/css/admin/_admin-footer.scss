@@ -1,12 +1,79 @@
+@use "settings-variables" as vars;
+
+// Let the content fill short pages without fixing the footer over long forms.
+#wpwrap {
+    display: flex;
+    flex-direction: column;
+}
+
+// The WordPress menu occupies its own gutter alongside the content.
+#adminmenumain { height: 0; }
+#wpcontent { flex: 1 0 auto; height: auto; }
+#wpbody-content { padding-bottom: 50px; }
+
 #wpfooter {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px 28px;
+    padding: 22px 24px;
+    color: vars.$hero-copy;
+    font-family: vars.$font;
+    background:
+        url("../../images/admin/hero-lines.svg") right center / 38% 100% no-repeat,
+        vars.$hero;
+    box-shadow: vars.$hero-shadow;
 
-    background-color: #f6f7f7;
-    box-shadow: 0 0 8px rgba(0, 0, 0, .05);
-    border-top: 1px solid #c3c4c7;
-    padding: 15px 25px;
-    font-weight: 600;
+    > .clear { display: none; }
 
-    .dashicons {
-        line-height: 1.1em;
+    p {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        float: none;
+        font-size: 13px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    a {
+        color: vars.$mint;
+        font-weight: 650;
+        text-decoration: none;
+
+        &:hover { color: white; text-decoration: underline; }
+        &:focus-visible { outline: 2px solid vars.$mint; outline-offset: 3px; }
+    }
+
+    #footer-left {
+        color: white;
+        .dashicons-heart { color: vars.$mint; flex: none; }
+        a { white-space: nowrap; letter-spacing: 1px; font-size: 15px; }
+    }
+
+    #footer-upgrade {
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 12px;
+
+        span {
+            border: 1px solid rgba(white, .18);
+            border-radius: vars.$radius;
+            background: rgba(white, .06);
+            padding: 4px 9px;
+        }
+    }
+
+    @media (max-width: vars.$mobile) {
+        .auto-fold & { padding-inline: 16px; }
+        justify-content: center;
+        text-align: center;
+        p { justify-content: center; }
+    }
+
+    @media (max-width: vars.$small) {
+        #footer-left { flex-direction: column; gap: 6px; }
     }
 }

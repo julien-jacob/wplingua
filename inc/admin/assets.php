@@ -7,6 +7,51 @@ if ( ! defined( 'WPINC' ) ) {
 
 
 /**
+ * Version compiled option assets independently during development.
+ */
+function wplng_option_asset_version( $file ) {
+	$path = WPLNG_PLUGIN_DIR . '/' . $file;
+	return is_file( $path ) ? WPLNG_PLUGIN_VERSION . '.' . filemtime( $path ) : WPLNG_PLUGIN_VERSION;
+}
+
+
+/**
+ * Load the common behavior and the stylesheet for exactly one settings screen.
+ * Only screens with their own interactions need a second script.
+ */
+function wplng_enqueue_option_assets( $page, $has_script = true ) {
+	$plugin = WPLNG_PLUGIN_DIR . '/wplingua.php';
+	$handle = 'wplingua-option-' . $page;
+	$common = 'assets/js/admin/option-page.js';
+	$style  = 'assets/css/admin/option-page-' . $page . '.css';
+
+	wp_enqueue_script(
+		'wplingua-option',
+		plugins_url( $common, $plugin ),
+		array( 'jquery' ),
+		wplng_option_asset_version( $common )
+	);
+
+	if ( $has_script ) {
+		$script = 'assets/js/admin/option-page-' . $page . '.js';
+		wp_enqueue_script(
+			$handle,
+			plugins_url( $script, $plugin ),
+			array( 'wplingua-option' ),
+			wplng_option_asset_version( $script )
+		);
+	}
+
+	wp_enqueue_style(
+		$handle,
+		plugins_url( $style, $plugin ),
+		array(),
+		wplng_option_asset_version( $style )
+	);
+}
+
+
+/**
  * Register wpLingua assets for option page : Settings
  *
  * @param string $hook
@@ -20,40 +65,9 @@ function wplng_option_page_settings_assets( $hook ) {
 		return;
 	}
 
-	/**
-	 * Enqueue jQuery
-	 */
-
-	wp_enqueue_script( 'jquery' );
-
-	/**
-	 * Enqueue wpLingua JS scripts
-	 */
-
-	wp_enqueue_script(
-		'wplingua-option',
-		plugins_url() . '/wplingua/assets/js/admin/option-page.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	wp_enqueue_script(
-		'wplingua-option-settings',
-		plugins_url() . '/wplingua/assets/js/admin/option-page-settings.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	/**
-	 * Enqueue wpLingua CSS styles
-	 */
-
-	wp_enqueue_style(
-		'wplingua-option-settings',
-		plugins_url() . '/wplingua/assets/css/admin/option-page-settings.css',
-		array(),
-		WPLNG_PLUGIN_VERSION
-	);
+	// Refresh before choosing assets: a rejected key sends this page back to registration.
+	$page = empty( wplng_get_api_data( true ) ) ? 'register' : 'settings';
+	wplng_enqueue_option_assets( $page );
 }
 
 
@@ -71,40 +85,7 @@ function wplng_option_page_register_assets( $hook ) {
 		return;
 	}
 
-	/**
-	 * Enqueue jQuery
-	 */
-
-	wp_enqueue_script( 'jquery' );
-
-	/**
-	 * Enqueue wpLingua JS scripts
-	 */
-
-	wp_enqueue_script(
-		'wplingua-option',
-		plugins_url() . '/wplingua/assets/js/admin/option-page.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	wp_enqueue_script(
-		'wplingua-option-register',
-		plugins_url() . '/wplingua/assets/js/admin/option-page-register.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	/**
-	 * Enqueue wpLingua CSS styles
-	 */
-
-	wp_enqueue_style(
-		'wplingua-option-register',
-		plugins_url() . '/wplingua/assets/css/admin/option-page-register.css',
-		array(),
-		WPLNG_PLUGIN_VERSION
-	);
+	wplng_enqueue_option_assets( 'register' );
 }
 
 
@@ -124,44 +105,11 @@ function wplng_option_page_switcher_assets( $hook ) {
 		return;
 	}
 
-	/**
-	 * Enqueue jQuery
-	 */
-
-	wp_enqueue_script( 'jquery' );
-
-	/**
-	 * Enqueue wpLingua JS scripts
-	 */
-
-	wp_enqueue_script(
-		'wplingua-option-switcher',
-		plugins_url() . '/wplingua/assets/js/admin/option-page-switcher.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	wp_enqueue_script(
-		'wplingua-option',
-		plugins_url() . '/wplingua/assets/js/admin/option-page.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
+	wplng_enqueue_option_assets( 'switcher' );
 
 	wp_enqueue_script(
 		'wplingua-script',
 		plugins_url() . '/wplingua/assets/js/front.js',
-		array(),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	/**
-	 * Enqueue wpLingua CSS styles
-	 */
-
-	wp_enqueue_style(
-		'wplingua-option-switcher',
-		plugins_url() . '/wplingua/assets/css/admin/option-page-switcher.css',
 		array(),
 		WPLNG_PLUGIN_VERSION
 	);
@@ -226,22 +174,7 @@ function wplng_option_page_exclusions_assets( $hook ) {
 		return;
 	}
 
-	/**
-	 * Enqueue jQuery
-	 */
-
-	wp_enqueue_script( 'jquery' );
-
-	/**
-	 * Enqueue wpLingua CSS styles
-	 */
-
-	wp_enqueue_style(
-		'wplingua-option-exclusions',
-		plugins_url() . '/wplingua/assets/css/admin/option-page-exclusions.css',
-		array(),
-		WPLNG_PLUGIN_VERSION
-	);
+	wplng_enqueue_option_assets( 'exclusions', false );
 }
 
 
@@ -261,40 +194,7 @@ function wplng_option_page_link_media_assets( $hook ) {
 		return;
 	}
 
-	/**
-	 * Enqueue jQuery
-	 */
-
-	wp_enqueue_script( 'jquery' );
-
-	/**
-	 * Enqueue wpLingua JS scripts
-	 */
-
-	wp_enqueue_script(
-		'wplingua-option',
-		plugins_url() . '/wplingua/assets/js/admin/option-page.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	wp_enqueue_script(
-		'wplingua-option-link-media',
-		plugins_url() . '/wplingua/assets/js/admin/option-page-link-media.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	/**
-	 * Enqueue wpLingua CSS styles
-	 */
-
-	wp_enqueue_style(
-		'wplingua-option-link-media',
-		plugins_url() . '/wplingua/assets/css/admin/option-page-link-media.css',
-		array(),
-		WPLNG_PLUGIN_VERSION
-	);
+	wplng_enqueue_option_assets( 'link-media' );
 }
 
 
@@ -314,29 +214,7 @@ function wplng_option_page_dictionary_assets( $hook ) {
 		return;
 	}
 
-	/**
-	 * Enqueue jQuery
-	 */
-
-	wp_enqueue_script( 'jquery' );
-
-	/**
-	 * Enqueue wpLingua JS scripts
-	 */
-
-	wp_enqueue_script(
-		'wplingua-option',
-		plugins_url() . '/wplingua/assets/js/admin/option-page.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	wp_enqueue_script(
-		'wplingua-option-dictionary',
-		plugins_url() . '/wplingua/assets/js/admin/option-page-dictionary.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
+	wplng_enqueue_option_assets( 'dictionary' );
 
 	wp_localize_script(
 		'wplingua-option-dictionary',
@@ -346,17 +224,6 @@ function wplng_option_page_dictionary_assets( $hook ) {
 			'nonce'            => wp_create_nonce( 'wplng_dictionary_update_translations' ),
 			'errorMessageAjax' => esc_html__( 'Error [0]: The AJAX call failed.', 'wplingua' ),
 		)
-	);
-
-	/**
-	 * Enqueue wpLingua CSS styles
-	 */
-
-	wp_enqueue_style(
-		'wplingua-option-dictionary',
-		plugins_url() . '/wplingua/assets/css/admin/option-page-dictionary.css',
-		array(),
-		WPLNG_PLUGIN_VERSION
 	);
 }
 
@@ -377,33 +244,7 @@ function wplng_option_page_mail_assets( $hook ) {
 		return;
 	}
 
-	/**
-	 * Enqueue jQuery
-	 */
-
-	wp_enqueue_script( 'jquery' );
-
-	/**
-	 * Enqueue wpLingua JS scripts
-	 */
-
-	wp_enqueue_script(
-		'wplingua-option',
-		plugins_url() . '/wplingua/assets/js/admin/option-page.js',
-		array( 'jquery' ),
-		WPLNG_PLUGIN_VERSION
-	);
-
-	/**
-	 * Enqueue wpLingua CSS styles
-	 */
-
-	wp_enqueue_style(
-		'wplingua-option-mail',
-		plugins_url() . '/wplingua/assets/css/admin/option-page-mail.css',
-		array(),
-		WPLNG_PLUGIN_VERSION
-	);
+	wplng_enqueue_option_assets( 'mail', false );
 }
 
 

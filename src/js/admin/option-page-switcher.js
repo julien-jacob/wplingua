@@ -166,16 +166,26 @@ jQuery(document).ready(function ($) {
      * CodeMirror CSS editor
      */
 
-    let editor = wp.codeEditor.initialize($("#wplng_custom_css"), cm_settings);
+    const css = document.getElementById("wplng_custom_css");
+    let style = document.getElementById("wplingua-inline-css");
 
-    $(document).on("keypress", ".CodeMirror", function () {
-        $("#wplingua-inline-css").html(editor.codemirror.doc.getValue());
+    // WordPress only prints the inline style when some CSS was previously saved.
+    css.addEventListener("input", function () {
+        if (!style) {
+            style = document.createElement("style");
+            style.id = "wplingua-inline-css";
+            document.head.appendChild(style);
+        }
+        style.textContent = css.value;
     });
-    $(document).on("mouseup", ".CodeMirror", function () {
-        $("#wplingua-inline-css").html(editor.codemirror.doc.getValue());
-    });
-    $(document).on("blur", ".CodeMirror", function () {
-        $("#wplingua-inline-css").html(editor.codemirror.doc.getValue());
-    });
+
+    // The user's profile may have syntax highlighting disabled.
+    if (window.cm_settings && cm_settings.codeEditor && window.wp && wp.codeEditor) {
+        const editor = wp.codeEditor.initialize($(css), cm_settings.codeEditor);
+        editor.codemirror.on("change", function (instance) {
+            instance.save();
+            css.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+    }
 
 }); // End jQuery loaded event

@@ -27,7 +27,6 @@ jQuery(document).ready(function ($) {
         $("#wplng-section-entries-all").hide();
         $("#wplng_new_mode_exactly").prop("checked", true);
         $("#wplng-section-entry-new").show();
-        window.scrollTo(0, 0);
     });
 
     /**
@@ -89,7 +88,6 @@ jQuery(document).ready(function ($) {
     $("#wplng-new-cancel-button").click(function () {
         $("#wplng-section-entries-all").show();
         $("#wplng-section-entry-new").hide();
-        window.scrollTo(0, 0);
     });
 
 
@@ -131,7 +129,7 @@ jQuery(document).ready(function ($) {
 
         let source = editedLinkMediaEntry.source;
         source = source.replaceAll("[WPLNG_BACKSLASH]", "\\");
-        $("#wplng-edit-source").val(editedLinkMediaEntry.source);
+        $("#wplng-edit-source").val(source);
 
         switch (editedLinkMediaEntry.mode) {
             case "exactly":
@@ -160,9 +158,14 @@ jQuery(document).ready(function ($) {
             let textareaSelector = "#wplng-edit-always-translate-" + key;
             $(textareaSelector).val(value);
         });
+    });
 
-        window.scrollTo(0, 0);
-
+    // Enter should save the visible editor, not submit the old hidden JSON.
+    $(".wplng-entry-editor").on("keydown", 'input[type="text"]', function (event) {
+        if (event.key === "Enter" && !event.originalEvent.isComposing) {
+            event.preventDefault();
+            $(this).closest(".wplng-entry-editor").find(".wplng-entry-actions .button-primary").trigger("click");
+        }
     });
 
     /**
@@ -174,7 +177,6 @@ jQuery(document).ready(function ($) {
         let source = $("#wplng-edit-source").val();
         let mode = "exactly";
         let modeRadio = $("input[type='radio'][name='wplng_edit_mode']:checked");
-        let rules = {};
         let ruleNumber = $(this).prop("wplng-rule");
 
         if (undefined == source || '' == source.trim()) {
@@ -193,28 +195,23 @@ jQuery(document).ready(function ($) {
         }
 
 
+        // A language can be temporarily disabled without losing its URL rule.
+        const rules = Object.assign({}, wplngLinkMediaEntries[ruleNumber].rules);
         $(".wplng-edit-rule").each(function () {
-
-            let languageId = $(this).attr("wplng-rule");
-            let translate = $('input[type="text"]', this).val();
-
-            if (undefined != translate && '' != translate.trim()) {
-                rules[languageId] = translate;
+            const languageId = $(this).attr("wplng-rule");
+            const translation = $('input[type="text"]', this).val().trim();
+            if (translation) {
+                rules[languageId] = translation;
+            } else {
+                delete rules[languageId];
             }
-
         });
 
-        wplngLinkMediaEntries.splice(ruleNumber, 1);
-
-        if (0 == Object.keys(rules).length) {
+        if (!Object.keys(rules).length) {
             return;
         }
 
-        wplngLinkMediaEntries.push({
-            "source": source,
-            "mode": mode,
-            "rules": rules
-        });
+        wplngLinkMediaEntries[ruleNumber] = { source, mode, rules };
 
         $("#wplng_link_media_entries").val(JSON.stringify(wplngLinkMediaEntries));
 
@@ -228,7 +225,6 @@ jQuery(document).ready(function ($) {
     $("#wplng-edit-cancel-button").click(function () {
         $("#wplng-section-entries-all").show();
         $("#wplng-section-entry-edit").hide();
-        window.scrollTo(0, 0);
     });
 
 }); // End jQuery loaded event

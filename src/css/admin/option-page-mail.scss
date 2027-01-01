@@ -1,10 +1,41 @@
-@use "../header";
-@use "admin-footer";
-@use "help-box";
-@use "option-page";
+@use "settings-design";
+@use "exclusion-fields";
+@use "settings-variables" as vars;
+@use "settings-controls" as controls;
 
-#wplng_mail_exclude_address,
-#wplng_mail_exclude_url {
-    width: 100%;
-    resize: none;
+#wpbody .wplng-mail-screen {
+    .wplng-mail-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-weight: 650;
+
+        input[type=checkbox] {
+            @include controls.toggle;
+            margin-inline-start: auto;
+        }
+    }
+
+    .wplng-mail-note {
+        margin-top: 5px;
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .wplng-mail-access {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 16px;
+        margin-top: 16px;
+        border-radius: var(--radius);
+        background: vars.$purple-pale;
+        font-size: 13px;
+
+        p { flex: 1 1 300px; }
+    }
 }

@@ -54,40 +54,20 @@ jQuery(document).ready(function ($) {
     $("#wplng-language-website option[value=" + $("#wplng-website-locale").text() + "]").attr("selected", true);
 
 
-    /**
-     * Add disable attribute on #wplng-language-target 
-     * depend #wplng-language-website 
-     */
-    wplngDisableLanguagesOptions();
-    $("#wplng-language-website").on("input", function (event) {
-        wplngDisableLanguagesOptions();
-    });
-
-    function wplngDisableLanguagesOptions() {
-        let selectedLanguage = $("#wplng-language-website").val();
-        $("#wplng-language-target option").attr("disabled", false);
-        $("#wplng-language-target option[value=" + selectedLanguage + "]").attr("disabled", true);
-
-        if ($("#wplng-language-website").val() == selectedLanguage) {
-            $("#wplng-language-target option").attr("selected", false);
-            $("#wplng-language-target option[value!=" + selectedLanguage + "]").first().attr("selected", true);
+    // Keep the placeholder disabled and prevent selecting the source as a target.
+    $("#wplng-language-website").on("change", function () {
+        const source = $(this).val();
+        const target = $("#wplng-language-target");
+        if (target.val() === source) {
+            target.val("");
         }
-    }
+        target.find("option").each(function () {
+            this.disabled = !this.value || this.value === source;
+        });
+    }).trigger("change");
 
-
-    /**
-     * Prepare data for free reister submit
-     */
-    $("#wplng-get-free-api-submit").on("click", function (event) {
-        wplngUpdateRegisterInput();
-    });
-
-    function wplngUpdateRegisterInput() {
-
-        let wplngRegisterInputSelector = "#wplng-website-url, #wplng-email, #wplng-language-website, #wplng-language-target, #wplng-accept-eula";
-
-        $(wplngRegisterInputSelector).attr('required', true);
-
+    // Only collect a request after the browser has validated this form.
+    $("#wplng-get-api-key").on("submit", function () {
         let registerData = {
             request: 'register',
             mail_address: $("#wplng-email").val(),
@@ -97,8 +77,8 @@ jQuery(document).ready(function ($) {
             accept_eula: $("#wplng-accept-eula").is(':checked')
         };
 
-        $("#wplng_request_free_key").val(JSON.stringify(registerData))
-    }
+        $("#wplng_request_free_key").val(JSON.stringify(registerData));
+    });
 
     /**
     * Smooth scrolling to page anchor on click

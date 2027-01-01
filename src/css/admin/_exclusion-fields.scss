@@ -1,0 +1,74 @@
+@use "settings-variables" as vars;
+
+#wpbody .wplng-settings-screen .wplng-exclusion-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: vars.$gap;
+
+    // Share rows so the inputs align when headings wrap in translation.
+    .wplng-card {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+    }
+
+    .wplng-rule-input {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+
+        label { display: block; }
+
+        textarea {
+            min-height: 150px;
+            font: 13px/1.65 vars.$mono;
+
+            &::placeholder { color: var(--muted); }
+        }
+    }
+
+    .wplng-rule-examples {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 13px;
+
+        summary {
+            width: fit-content;
+            cursor: pointer;
+            color: var(--purple);
+            font-weight: 650;
+        }
+
+        dl {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 10px 14px;
+            align-items: baseline;
+            margin: 12px 0 0;
+        }
+
+        dd { margin: 0; }
+
+        code {
+            display: inline-block;
+            margin: 0;
+            padding: 3px 6px;
+            border-radius: 4px;
+            background: var(--soft);
+            color: var(--ink);
+            font: 12px/1.45 vars.$mono;
+        }
+    }
+
+    @media (max-width: vars.$stack) {
+        grid-template-columns: minmax(0, 1fr);
+        .wplng-card { display: block; grid-row: auto; }
+    }
+
+    @media (max-width: vars.$small) {
+        .wplng-rule-examples dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+        .wplng-rule-examples dd { margin-bottom: 6px; }
+    }
+}

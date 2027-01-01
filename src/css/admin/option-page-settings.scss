@@ -1,300 +1,223 @@
-@use "../header";
+@use "settings-design";
+@use "settings-variables" as vars;
+@use "settings-controls" as controls;
 @use "../dashicons-spin";
-@use "admin-footer";
-@use "help-box";
-@use "option-page";
 
-#wplng-target-language-template,
-#wplng_target_languages,
-#wplng-flags-radio-original-website-custom,
-#wplng-website-flag-container,
-.wplng-flag-target-container,
-.wplng-subflag-target-custom.hide {
-    display: none;
-}
-
-#wplng-notice-first-loading-loading {
-    background-color: rgba(114, 174, 230, .33);
-    text-align: center;
-
-    h2 {
-        font-size: 22px;
-        line-height: 28px;
-        margin-bottom: 30px;
-
-        .dashicons {
-            width: 26px;
-            height: 26px;
-            font-size: 26px;
-            vertical-align: sub;
-        }
-    }
-
-    p {
-        font-size: 16px;
-        line-height: 20px;
-        padding: 0 15px;
-        max-width: 650px;
-        margin: 15px auto 40px;
-    }
-}
-
-#wplng-notice-first-loading-loaded {
-    background-color: rgba(0, 255, 0, .05);
-    text-align: center;
-    margin-bottom: 25px;
-
-    h2 {
-        font-size: 22px;
-        line-height: 28px;
-        margin-bottom: 30px;
-    }
-
-    p {
-        font-size: 16px;
-        line-height: 20px;
-        padding: 0 15px;
-        max-width: 650px;
-        margin: 15px auto;
-    }
-
-    .button {
-        font-size: 18px;
-        font-weight: 600;
-        margin: 15px 0 25px;
-        padding: 0px 15px 3px;
-    }
-
-    button.notice-dismiss {
-        padding-top: 20px;
-    }
-}
-
-#wplng-website-language-box {
-
-    border: 1px solid #8c8f94;
-    padding: 5px 10px;
-    margin-top: 10px;
-    background-color: white;
-    border-radius: 3px;
-
-    .wplng-website-language-displayed {
-
-        display: flex;
-        justify-content: space-between;
-
-        #wplng-website-flag {
-            padding-right: 7px;
-            box-sizing: content-box;
-        }
-
-    }
-
-    #wplng-flag-website-container {
+#wpbody .wplng-settings-screen {
+    // First translation and hidden templates.
+    #wplng-target-language-template,
+    #wplng_target_languages,
+    #wplng-flags-radio-original-website-custom,
+    #wplng-website-flag-container,
+    #wplng-flag-website-container,
+    .wplng-flag-target-container,
+    .wplng-subflag-target-custom.hide {
         display: none;
-        text-align: center;
-        border-top: 1px solid lightgray;
-        padding: 10px 0 6px;
-        margin-top: 8px;
+    }
 
-        #wplng_website_flag {
-            width: 100%;
+    #wplng-notice-first-loading-loading, #wplng-notice-first-loading-loaded {
+        text-align: center;
+        padding: 22px;
+        margin-bottom: vars.$gap;
+
+        h2 { font-size: 21px; line-height: 1.3; }
+        p { max-width: 650px; margin: 15px auto; }
+        .dashicons { vertical-align: middle; }
+    }
+
+    // Equal-width language and feature columns.
+    .wplng-language-grid, .wplng-feature-grid, .wplng-connections {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: vars.$gap;
+    }
+    .wplng-language-grid, .wplng-feature-grid {
+        position: relative;
+        gap: 0 48px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        // Keep the divider in the gap so both columns have the same usable width.
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 16px auto 0 50%;
+            width: 1px;
+            background: var(--line);
+        }
+    }
+    .wplng-language-grid {
+        padding-top: 18px;
+        &::before { top: 18px; }
+        // Share the title row so wrapped translations don't offset the controls.
+        .wplng-label {
+            grid-row: 1;
+            align-self: end;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            [wplng-help-box] { flex: none; }
         }
     }
 
-}
 
-#wplng-website-flag-container,
-.wplng-subflag-target-custom {
-    margin-top: 15px;
-}
-
-#wplng_add_new_target_language {
-    width: calc(100% - 52px);
-}
-
-#wplng-flags-radio-original-website,
-.wplng-subflags-radio-target-website {
-    line-height: 2em;
-}
-
-#wplng-target-languages-list {
+    // Languages and flags.
+    #wplng-website-language-box, #wplng-target-languages-list .wplng-target-language {
+        margin: 0 0 9px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0 10px;
+    }
+    .wplng-target-language-displayed, .wplng-website-language-displayed {
+        min-height: calc(var(--control) - 2px);
+        justify-content: space-between;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-weight: 650;
+    }
+    .wplng-target-language-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        a { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; }
+        .wplng-icon { width: 16px; height: 16px; }
+    }
+    #wplng-target-languages-list .wplng-target-language .wplng-target-language-displayed {
+        .wplng-target-lang-update-flag { color: var(--purple); }
+        .wplng-target-lang-remove { color: var(--muted); &:hover { color: var(--danger); } }
+    }
+    #wplng-target-languages-list .wplng-hide-arrows a:is(.wplng-target-lang-move-up,.wplng-target-lang-move-down) { display: none; }
+    .wplng-source-control {
+        position: relative;
+        #wplng-website-language { position: absolute; inset-inline-start: 11px; top: 50%; transform: translateY(-50%); font-size: 0; line-height: 0; pointer-events: none; }
+    }
+    #wplng-website-flag, .wplng-target-language img.wplng-target-flag {
+        display: inline-block;
+        vertical-align: middle;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        margin: 0;
+        filter: none;
+    }
+    .wplng-target-language-left, .wplng-website-language-left { display: flex; gap: 9px; align-items: center; }
+    #wplng-website-language-box.wplng-source-selectable {
+        border: none;
+        padding: 0;
+        background: transparent;
+        .wplng-website-language-displayed { min-height: 0; margin-top: 11px; }
+    }
+    #wplng_website_language { padding-inline-start: 43px; }
+    .wplng-upgrade { margin-top: 8px; color: var(--muted); font-size: 12px; }
 
     .wplng-target-language {
+        .wplng-private-label { display: none; }
+        &.wplng-is-private .wplng-private-label { display: inline; color: var(--muted); }
 
-        border: 1px solid #8c8f94;
-        padding: 5px 10px 5px 10px;
-        margin-top: 10px;
-        background-color: white;
-        border-radius: 3px;
-
-        .wplng-target-language-displayed {
-
-            display: flex;
-            justify-content: space-between;
-
-            .wplng-target-lang-move-up,
-            .wplng-target-lang-move-down,
-            .wplng-target-lang-update-flag,
-            .wplng-target-lang-remove {
-                color: #0073aa;
-                text-decoration: none;
-
-                &:hover {
-                    color: #005177;
-                }
-
-                .dashicons {
-                    font-size: 14px;
-                    vertical-align: middle;
-                    line-height: 20px;
-                    width: 14px;
-                }
-
-            }
-
-            .wplng-target-lang-move-up {
-                // border: 1px solid red;
-                margin-right: 4px;
-            }
-
-            // .wplng-target-lang-move-down,
-            .wplng-target-lang-update-flag,
-            .wplng-target-lang-remove {
-
-                &::before {
-                    content: "|";
-                    display: inline-block;
-                    color: #8c8f94;
-                    text-decoration: none;
-                    margin-right: 8px;
-                    margin-left: 3px;
-                    font-weight: lighter;
-                    font-size: 14px;
-                    line-height: 1;
-                    width: 1px;
-                    height: 100%;
-                    box-sizing: border-box;
-                }
-            }
-
-        }
-
-        .wplng-flag-target-container {
-            text-align: center;
-            border-top: 1px solid lightgray;
-            padding: 10px 0 6px;
-            margin-top: 8px;
-
-            .wplng-target-subflag {
-                width: 100%;
-                margin-bottom: 6px;
-            }
-        }
-
-        .wplng-private-label {
-            display: none;
-        }
-
-        &.wplng-is-private {
-            .wplng-private-label {
-                display: inline;
-                opacity: .65;
-            }
-        }
-
-        // Arrow visibility rules
-        &.wplng-hide-arrows .wplng-target-lang-move-up,
-        &.wplng-hide-arrows .wplng-target-lang-move-down,
         &.wplng-hide-up-arrow .wplng-target-lang-move-up,
         &.wplng-hide-down-arrow .wplng-target-lang-move-down {
-            color: lightgrey;
+            opacity: .35;
+            cursor: default;
+        }
 
-            &:hover,
-            &:active {
-                color: lightgrey;
-                cursor: default;
+        .dashicons { font-size: 14px; width: 14px; height: 14px; }
+    }
+
+    #wplng-flag-website-container, .wplng-flag-target-container {
+        border-top: 1px solid var(--line);
+        text-align: center;
+        padding-block: 10px 6px;
+        margin-top: 8px;
+    }
+
+    #wplng-website-flag-container, .wplng-subflag-target-custom { margin-top: 15px; }
+
+    .wplng-flags-radio, .wplng-subflags-radio {
+        display: inline-block;
+        padding-inline: 8px;
+        line-height: 2;
+
+        img { width: 20px; height: 20px; vertical-align: middle; }
+    }
+
+    // Features.
+    .wplng-feature-grid, .wplng-feature-editor {
+        h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; letter-spacing: -.15px; margin-bottom: 7px; }
+        h3 .wplng-icon { width: 18px; height: 18px; color: var(--purple); }
+        > hr, > section > hr, > section > br { display: none; }
+        fieldset:not(#wplng-browser-language-fieldset) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 16px 34px;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 0;
+            grid-template-rows: minmax(37px, auto);
+            border-top: 1px solid transparent;
+            & + .wplng-help-box + fieldset { border-top: 1px solid vars.$line-light; }
+            > label { flex: 1; font-size: 13px; font-weight: 620; }
+            small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+            > .wplng-help-box { order: 2; grid-column: 1 / -1; }
+            input[type=checkbox] {
+                order: 1;
+                @include controls.toggle;
             }
         }
     }
-}
 
-#wplng-flag-website-container,
-.wplng-flag-target-container {
-
-    input[type="checkbox"],
-    input[type="radio"] {
-        vertical-align: center;
+    .wplng-feature-editor {
+        margin-top: 15px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        h3 { margin-bottom: 0; }
+        fieldset:not(#wplng-browser-language-fieldset) { padding: 0; grid-template-rows: minmax(24px, auto); > label { font-weight: 400; color: var(--muted); } }
     }
-}
+    .wplng-feature-group:has(#wplng_browser_language_redirect_checkbox:not(:checked)) #wplng-browser-language-fieldset { display: none; }
+    #wplng-browser-language-fieldset { line-height: 2; }
 
-
-#wplng-website-flag,
-.wplng-target-language img.wplng-target-flag,
-.wplng-flags-radio img,
-.wplng-subflags-radio img {
-    box-sizing: content-box;
-    width: 20px;
-    height: 20px;
-    margin-bottom: -5px;
-    filter: drop-shadow(0 0 2px rgba(0, 0, 0, .2));
-}
-
-.wplng-flags-radio,
-.wplng-subflags-radio {
-    padding-left: 15px;
-    display: inline-block;
-}
-
-.wplng-target-flag {
-    padding-right: 7px;
-    width: auto;
-}
-
-#wplng-browser-language-fieldset {
-    margin-left: 25px;
-}
-
-#wplng-api-key-fake,
-#wplng_api_key,
-.wplng-engine-key-fake,
-.wplng-engine-key-input {
-    width: calc(100% - 52px);
-    font-family: monospace;
-}
-
-@media screen and (max-width: 782px) {
-
-    .wplng-form-table {
-
-        #wplng_website_language {
-            position: unset;
+    // API key and translation engine.
+    .wplng-connections {
+        .wplng-card > .wplng-heading {
+            padding-bottom: vars.$gap;
+            border-bottom: 1px solid var(--line);
+            margin-bottom: 10px;
         }
 
-        #wplng-website-language-box {
-            padding: 10px 15px 12px 10px;
-        }
+        fieldset > hr { display: none; }
+        .wplng-engine-key { margin-top: 13px; }
 
         #wplng-api-key-fake,
-        #wplng_api_key,
-        .wplng-engine-key-fake,
-        .wplng-engine-key-input,
-        #wplng_add_new_target_language {
-            max-width: calc(100% - 52px);
-            display: inline-block;
+        .wplng-engine-key-fake:not(:placeholder-shown) {
+            font-size: 10px;
         }
 
-        #wplng-flags-radio-original-website,
-        .wplng-subflags-radio-target-website {
-            line-height: 2.5em;
-        }
-
-        #wplng-target-languages-list {
-            .wplng-target-language {
-                padding: 10px 15px 12px 10px;
-            }
-        }
-
+        hr { border: none; border-top: 1px solid var(--line); margin: 16px 0 13px; }
+        .wplng-flex-row { align-items: center; color: var(--muted); font-size: 13px; }
+        .wplng-plan > div:last-child { text-align: end; p { font-size: 12px; padding: 4px 8px; } }
     }
 
+    @media (max-width: vars.$stack) {
+        .wplng-language-grid, .wplng-feature-grid, .wplng-connections {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0;
+        }
+
+        .wplng-language-grid::before, .wplng-feature-grid::before { display: none; }
+        .wplng-language-grid .wplng-label { grid-row: auto; }
+
+        .wplng-source, .wplng-feature-grid > :first-child {
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+            margin-bottom: 14px;
+        }
+    }
+
+    @media (max-width: vars.$small) {
+        .wplng-targets .wplng-control-row {
+            flex-wrap: wrap;
+            select { flex-basis: 120px; }
+        }
+    }
 }
