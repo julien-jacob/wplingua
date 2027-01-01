@@ -539,7 +539,6 @@ jQuery(document).ready(function ($) {
         $("#wplng-flags-radio-original-website").html(wplngGetWebsiteLanguageFlagsHTML());
 
         $("#wplng-website-language").html(wplngGetWebsiteLanguageNameHTML());
-        previewFlags();
     });
 
 
@@ -550,7 +549,6 @@ jQuery(document).ready(function ($) {
             $("#wplng-website-flag-container").slideUp("fast");
             $("#wplng_website_flag").val($(this).val());
             $("#wplng-website-flag").attr("src", $(this).val());
-            previewFlags();
         }
     });
 
@@ -582,7 +580,6 @@ jQuery(document).ready(function ($) {
 
             updateTargetLanguage(selectedFlagId, { flag: selectedFlagVal });
             $(this).closest(".wplng-target-language").find(".wplng-target-flag").attr("src", selectedFlagVal);
-            previewFlags();
         }
     });
 
@@ -604,22 +601,24 @@ jQuery(document).ready(function ($) {
         updateTargetLanguage($(this).attr("wplng-target-lang"), { flag: this.value });
     });
 
-    // Only the settings preview uses circle flags. Keep the saved switcher URLs.
-    const flagBase = $(".wplng-language-grid").attr("data-flag-base");
-    function previewFlags() {
-        $("#wplng-website-flag, #wplng-target-languages-list .wplng-target-flag").each(function () {
-            if (flagBase && this.src.startsWith(flagBase)) {
-                this.src = flagBase + this.src.slice(flagBase.length).replace(/^(rectangular|wave)\//, "circle/");
-            }
-        });
-    }
+    // Preview custom URLs once editing is complete, not on every keystroke.
+    $("#wplng_website_flag").on("change", function () {
+        if (this.value && this.validity.valid) {
+            $("#wplng-website-flag").attr("src", this.value);
+        }
+    });
+
+    $("#wplng-target-languages-list").on("change", ".wplng-target-subflag", function () {
+        if (this.value && this.validity.valid) {
+            $(this).closest(".wplng-target-language").find(".wplng-target-flag").attr("src", this.value);
+        }
+    });
 
     function wplngUpdateOptionPage() {
         $("#wplng_website_language").html(wplngGetOptionsWebsiteLanguageHTML());
         $("#wplng_add_new_target_language").html(wplngGetOptionsTargetLanguagesHTML());
         $("#wplng-flags-radio-original-website").html(wplngGetWebsiteLanguageFlagsHTML());
         renderTargetLanguages();
-        previewFlags();
         $("#wplng_target_languages").val(JSON.stringify(wplngTargetLanguages)).trigger("change");
     }
 

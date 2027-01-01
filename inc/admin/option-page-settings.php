@@ -40,7 +40,7 @@ function wplng_option_page_settings() {
 
 			<section class="wplng-card">
 				<?php wplng_settings_heading( 'globe', __( 'Languages', 'wplingua' ), __( 'Choose your site language and translation targets.', 'wplingua' ) ); ?>
-				<div class="wplng-language-grid" data-flag-base="<?php echo esc_url( plugins_url( 'assets/images/', WPLNG_PLUGIN_DIR . '/wplingua.php' ) ); ?>">
+				<div class="wplng-language-grid">
 					<p class="wplng-label">
 						<?php if ( $language_selectable ) : ?>
 							<label for="wplng_website_language"><?php esc_html_e( 'Original website language', 'wplingua' ); ?></label>
