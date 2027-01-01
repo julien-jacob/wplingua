@@ -273,7 +273,7 @@ function wplng_translation_edit_assets() {
 			'wplingua-edit-translation',
 			plugins_url() . '/wplingua/assets/js/admin/edit-translation.js',
 			array( 'jquery' ),
-			WPLNG_PLUGIN_VERSION
+			wplng_option_asset_version( 'assets/js/admin/edit-translation.js' )
 		);
 
 		/**
@@ -306,7 +306,7 @@ function wplng_translation_edit_assets() {
 			'wplingua-edit-translation',
 			plugins_url() . '/wplingua/assets/css/admin/edit-translation.css',
 			array(),
-			WPLNG_PLUGIN_VERSION
+			wplng_option_asset_version( 'assets/css/admin/edit-translation.css' )
 		);
 
 	}

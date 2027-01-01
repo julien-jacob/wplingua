@@ -9,25 +9,9 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * Get HTML of translation edit modal
  *
- * @return void
+ * @return string
  */
 function wplng_translation_edit_modal_get_html() {
-
-	$return_button  = '<a';
-	$return_button .= ' href="javascript:void(0);"';
-	$return_button .= ' title="' . esc_attr__( 'Return on page', 'wplingua' ) . '"';
-	$return_button .= ' class="wplng-button-icon wplng-button-return"';
-	$return_button .= ' id="wplng-modal-edit-return"';
-	$return_button .= '>';
-	$return_button .= '<span class="dashicons dashicons-no"></span>';
-	$return_button .= '</a>';
-
-	$all_languages_button  = '<a';
-	$all_languages_button .= ' href="javascript:void(0);"';
-	$all_languages_button .= ' id="wplng-modal-edit-show-all"';
-	$all_languages_button .= '>';
-	$all_languages_button .= esc_html__( 'All languages', 'wplingua' );
-	$all_languages_button .= '</a>';
 
 	$edit_link_template = add_query_arg(
 		array(
@@ -37,43 +21,38 @@ function wplng_translation_edit_modal_get_html() {
 		get_admin_url() . 'post.php'
 	);
 
-	$edit_link_button  = '<a';
-	$edit_link_button .= ' href="#"';
-	$edit_link_button .= ' title="' . esc_attr__( 'Open edit page', 'wplingua' ) . '"';
-	$edit_link_button .= ' class="wplng-button-icon"';
-	$edit_link_button .= ' id="wplng-modal-edit-post"';
-	$edit_link_button .= ' target="_blank"';
-	$edit_link_button .= ' data-wplng-edit-template="' . esc_attr( $edit_link_template ) . '"';
-	$edit_link_button .= '>';
-	$edit_link_button .= '<span class="dashicons dashicons-external"></span>';
-	$edit_link_button .= '</a>';
-
-	$html = '<div id="wplng-modal-edit-container">';
-
+	$html  = '<dialog id="wplng-modal-edit-container" aria-labelledby="wplng-modal-title">';
 	$html .= '<div id="wplng-modal-edit">';
-
 	$html .= '<div id="wplng-modal-header">';
-	$html .= '<span id="wplng-modal-title">';
-	$html .= '<span class="dashicons dashicons-translation wplng-modal-header-icon"></span> ';
-	$html .= esc_html__( 'Edit translation', 'wplingua' );
-	$html .= '</span>';
-	$html .= $all_languages_button;
-	$html .= $edit_link_button;
-	$html .= $return_button;
-
+	$html .= '<div class="wplng-edit-heading">';
+	$html .= '<span class="wplng-edit-brand">wpLingua</span>';
+	$html .= '<h2 id="wplng-modal-title">' . esc_html__( 'Edit translation', 'wplingua' ) . '</h2>';
 	$html .= '</div>';
 
-	$html .= '<div id="wplng-modal-edit-main">';
-	$html .= '<div id="wplng-translation-editor">';
-	$html .= '</div>'; // End #wplng-translation-editor
-
-	$html .= '<button id="wplng-modal-edit-save" disabled>';
-	$html .= esc_html__( 'Save', 'wplingua' );
+	$html .= '<button type="button" id="wplng-modal-edit-show-all" aria-controls="wplng-translation-editor">';
+	$html .= esc_html__( 'All languages', 'wplingua' );
 	$html .= '</button>';
 
-	$html .= '</div>'; // End #wplng-modal-edit-main
+	$open  = esc_attr__( 'Open edit page', 'wplingua' );
+	$close = esc_attr__( 'Close', 'wplingua' );
+	$html .= '<a id="wplng-modal-edit-post" target="_blank" rel="noopener"';
+	$html .= ' title="' . $open . '" aria-label="' . $open . '"';
+	$html .= ' data-wplng-edit-template="' . esc_attr( $edit_link_template ) . '"></a>';
+	$html .= '<button type="button" id="wplng-modal-edit-return"';
+	$html .= ' title="' . $close . '" aria-label="' . $close . '"></button>';
+	$html .= '</div>'; // End #wplng-modal-header
+
+	$html .= '<div id="wplng-modal-edit-main">';
+	$html .= '<div id="wplng-translation-editor"></div>';
+	$html .= '</div>';
+
+	$html .= '<div class="wplng-edit-actions">';
+	$html .= '<span id="wplng-modal-edit-error" role="alert" hidden>' . esc_html__( 'Translation saving failed', 'wplingua' ) . '</span>';
+	$html .= '<button type="button" id="wplng-modal-edit-cancel">' . esc_html__( 'Cancel', 'wplingua' ) . '</button>';
+	$html .= '<button type="button" id="wplng-modal-edit-save" disabled>' . esc_html__( 'Save', 'wplingua' ) . '</button>';
+	$html .= '</div>';
 	$html .= '</div>'; // End #wplng-modal-edit
-	$html .= '</div>'; // End #wplng-modal-edit-container
+	$html .= '</dialog>';
 
 	return $html;
 }

@@ -1,196 +1,202 @@
-@use "admin/edit-translation";
+@use "header";
+@use "dashicons-spin";
+@use "translation-editor" as editor;
+@use "admin/settings-variables" as vars;
 
-// ------------------------------------------------------------------------
-// Compatibility
-// ------------------------------------------------------------------------
+@include editor.fields("../images/icons");
 
-// Divi
-body.et_divi_theme #main-header {
-    z-index: 99997 !important;
-}
-
-// ------------------------------------------------------------------------
-// Modal
-// ------------------------------------------------------------------------
-
-#wplng-modal-edit a.wplng-button-icon {
-
-    display: block;
-    font-size: 13px;
-    line-height: 20px;
-    cursor: pointer;
-    border-width: 1px;
-    border-style: solid;
-    border-radius: 3px;
-    white-space: nowrap;
-    box-sizing: border-box;
-    background: #2271b1;
-    border-color: #2271b1;
-    color: #fff;
-    text-decoration: none;
-    text-shadow: none;
-    width: 30px;
-    height: 30px;
-    text-align: center;
-    padding: 2px;
-
-    &:focus,
-    &:hover {
-        background: #135e96;
-        border-color: #135e96;
-        color: #fff;
-    }
-
-    .dashicons.dashicons-edit {
-        margin-top: 2px;
-    }
-
-}
-
+html:has(#wplng-modal-edit-container[open]) { overflow: hidden; }
 
 #wplng-modal-edit-container {
+    --edit-padding: 24px;
+    --edit-height: calc(100dvh - 56px);
 
-    display: none;
-    background-color: rgba(255, 255, 255, .8);
-    padding: 0 15px;
-    margin-top: 30px; // Admin bar
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 99998; // Admin bar z-index - 1
-    overflow: auto;
+    inset: 0;
+    width: min(740px, 100% - 32px);
+    max-width: none;
+    max-height: var(--edit-height);
+    padding: 0;
+    margin: auto;
+    border: 0;
+    border-radius: 17px;
+    background: vars.$surface;
+    color: vars.$ink;
+    box-shadow: 0 18px 70px #0e173d40;
+    font: 14px/1.5 vars.$font;
+    text-align: start;
+    overflow: hidden;
 
-    #wplng-modal-edit {
-
-        width: 100%;
-        max-width: 720px;
-        margin: 60px auto 20px;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-        color: #3c434a;
-
-        #wplng-modal-header {
-
-            border: 1px solid #c3c4c7;
-            background-color: white;
-            padding: 13px 215px 12px 15px;
-            border-radius: 3px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 0 20px rgba(0, 0, 0, 0.15);
-            margin-bottom: 15px;
-            position: relative;
-
-            #wplng-modal-title {
-
-                display: block;
-                height: 30px;
-                font-size: 16px;
-                font-weight: 600;
-
-                .wplng-modal-header-icon {
-                    vertical-align: text-bottom;
-                    margin-right: 2px;
-                }
-            }
-
-            .wplng-button-return {
-
-                position: absolute;
-                right: 15px;
-                top: 12px;
-                border-color: #c3c4c7;
-                background-color: #f6f7f7;
-                color: #6b6b6b;
-
-                .dashicons {
-                    vertical-align: text-top;
-                }
-            }
-
-            #wplng-modal-edit-post {
-
-                border: 1px solid red;
-
-                position: absolute;
-                right: 55px;
-                top: 12px;
-                border-color: #c3c4c7;
-                background-color: #f6f7f7;
-                color: #6b6b6b;
-
-                .dashicons {
-                    vertical-align: text-top;
-                }
-            }
-
-            #wplng-modal-edit-show-all {
-
-                font-size: 13px;
-                cursor: pointer;
-                border-width: 1px;
-                border-style: solid;
-                border-radius: 3px;
-                white-space: nowrap;
-                box-sizing: border-box;
-                border-color: #c3c4c7;
-                background-color: #f6f7f7;
-                color: #6b6b6b;
-                text-decoration: none;
-                text-shadow: none;
-                min-height: 30px;
-                text-align: center;
-                padding: 2px 10px;
-                position: absolute;
-                top: 12px;
-                right: 95px;
-
-            }
-        }
-
-        #wplng-modal-edit-main {
-
-            border: 1px solid #c3c4c7;
-            background-color: white;
-            padding: 15px;
-            border-radius: 3px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 0 20px rgba(0, 0, 0, 0.15);
-            font-size: 14px;
-
-            #wplng-original-language {
-                margin-top: 0;
-            }
-
-            #wplng-discovery-url {
-                display: none;
-            }
-
-            #wplng-modal-edit-save {
-
-                text-transform: none;
-                min-height: 32px;
-                line-height: 2.30769231;
-                padding: 0 12px;
-                vertical-align: top;
-                background: #2271b1;
-                border-color: #2271b1;
-                color: #fff;
-                text-decoration: none;
-                text-shadow: none;
-                width: 100%;
-                margin-top: 25px;
-                font-size: 14px;
-
-                &[disabled] {
-                    border: 1px solid #c3c4c7;
-                    color: #a7aaad !important;
-                    background: #f6f7f7 !important;
-                    box-shadow: none !important;
-                    text-shadow: none !important;
-                    cursor: default;
-                }
-            }
-        }
-
+    &:not([open]) { display: none; }
+    &::backdrop {
+        background: rgba(15, 23, 50, .48);
+        backdrop-filter: blur(3px);
     }
 
+    *, *::before, *::after { box-sizing: border-box; }
+    :focus-visible { outline: 2px solid vars.$focus; outline-offset: 3px; }
+
+    #wplng-modal-edit {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        max-height: var(--edit-height);
+        overflow-wrap: anywhere;
+    }
+
+    #wplng-modal-header {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 20px var(--edit-padding);
+        background:
+            url("../images/icons/hero-lines.svg") right center / 43% 100% no-repeat,
+            vars.$hero;
+        color: white;
+
+        &::before {
+            content: "";
+            flex: 0 0 44px;
+            height: 44px;
+            background: url("../images/admin-brand-mark.svg") center / contain no-repeat;
+        }
+
+        .wplng-edit-heading { margin-inline-end: auto; min-width: 0; }
+
+        .wplng-edit-brand {
+            display: block;
+            color: vars.$hero-label;
+            font: 750 10px/1.6 vars.$font;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+        }
+
+        #wplng-modal-title {
+            margin: 0;
+            padding: 0;
+            font: 700 22px/1.3 vars.$font;
+            letter-spacing: -.5px;
+            color: inherit;
+            text-transform: none;
+        }
+
+        :focus-visible { outline-color: vars.$mint; }
+    }
+
+    #wplng-modal-header :is(button, a), .wplng-edit-actions button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        gap: 7px;
+        padding: 0 13px;
+        margin: 0;
+        min-height: 38px;
+        border: 1px solid #ffffff47;
+        border-radius: vars.$radius;
+        background: #ffffff14;
+        color: inherit;
+        font: 600 13px/1.4 vars.$font;
+        cursor: pointer;
+        text-shadow: none;
+        text-decoration: none;
+        text-transform: none;
+        box-shadow: none;
+        letter-spacing: normal;
+
+        &:hover { background: #ffffff30; }
+        &::after { content: none; }
+
+        &::before {
+            content: "";
+            flex: 0 0 18px;
+            height: 18px;
+            mask: var(--edit-icon) center / contain no-repeat;
+            background: currentColor;
+        }
+    }
+
+    #wplng-modal-header {
+        #wplng-modal-edit-show-all { --edit-icon: url("../images/icons/globe.svg"); }
+        #wplng-modal-edit-post, #wplng-modal-edit-return { padding: 0; width: 38px; }
+        #wplng-modal-edit-post { --edit-icon: url("../images/icons/external.svg"); }
+        #wplng-modal-edit-return { --edit-icon: url("../images/icons/close.svg"); }
+    }
+
+    #wplng-modal-edit-main {
+        padding: 20px var(--edit-padding);
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    #wplng-discovery-url { display: none; }
+
+    .wplng-edit-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        padding: 15px var(--edit-padding);
+        border-top: 1px solid vars.$line;
+
+        [role="alert"] {
+            margin-inline-end: auto;
+            color: vars.$danger;
+        }
+
+        button {
+            max-width: 100%;
+            padding: 8px 18px;
+            min-height: vars.$control;
+            font-size: 14px;
+            border-color: vars.$control-border;
+            &:hover { background: vars.$soft; }
+        }
+
+        #wplng-modal-edit-cancel::before { content: none; }
+
+        #wplng-modal-edit-save {
+            --edit-icon: url("../images/icons/check.svg");
+            background: vars.$purple;
+            color: white;
+            border-color: transparent;
+
+            &[aria-busy="true"]::before {
+                --edit-icon: url("../images/icons/refresh.svg");
+                animation: wplingua-dashicons-spin 1.5s linear infinite;
+            }
+
+            &:hover { background: #4236b5; }
+            &:disabled {
+                color: vars.$muted;
+                background: vars.$line-light;
+                cursor: default;
+            }
+        }
+    }
+
+    @media (max-width: 600px) {
+        --edit-padding: 16px;
+        --edit-height: calc(100dvh - 24px);
+        width: calc(100% - 20px);
+
+        #wplng-modal-header {
+            flex-wrap: wrap;
+            padding-block: 14px;
+
+            &::before { display: none; }
+            .wplng-edit-heading { flex: 1; }
+            #wplng-modal-title { font-size: 18px; }
+            #wplng-modal-edit-show-all { order: 1; width: 100%; }
+        }
+
+        #wplng-modal-edit-main { padding-block: 16px; }
+        .wplng-edit-actions { padding-block: 12px; }
+    }
+
+    @media (max-height: 460px) {
+        overflow: auto;
+        #wplng-modal-edit { display: block; }
+        #wplng-modal-edit-main { overflow: visible; }
+    }
 }

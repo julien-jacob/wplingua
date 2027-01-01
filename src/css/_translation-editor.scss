@@ -1,0 +1,174 @@
+@use "admin/settings-variables" as vars;
+@use "admin/settings-controls" as controls;
+
+// The same fields appear in the front-end dialog and the translation post.
+@mixin fields($icons) {
+    #wplng-translation-editor {
+        --purple: #{vars.$purple};
+        color: vars.$ink;
+        font: 14px/1.5 vars.$font;
+        overflow-wrap: anywhere;
+        text-align: start;
+        letter-spacing: normal;
+        text-transform: none;
+
+        *, *::before, *::after { box-sizing: border-box; }
+        :focus-visible { outline: 2px solid vars.$focus; outline-offset: 3px; }
+
+        #wplng-source, .wplng-help-box {
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: vars.$soft;
+        }
+
+        #wplng-source-title, .wplng-target-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 9px;
+            padding: 0;
+            font: 650 14px/1.45 vars.$font;
+            color: vars.$ink;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        .wplng-flag {
+            flex: none;
+            width: 21px;
+            height: 21px;
+            margin: 0;
+            border: 0;
+            object-fit: contain;
+            box-shadow: none;
+        }
+
+        #wplng-source {
+            color: vars.$label;
+            white-space: pre-wrap;
+        }
+
+        .wplng-help-box {
+            display: block;
+            margin-top: 12px;
+            background: vars.$help-background;
+            border: 1px solid vars.$help-border;
+            font-size: 13px;
+        }
+
+        .wplng-edit-language {
+            padding-top: 20px;
+            margin: 18px 0 0;
+            border-top: 1px solid vars.$line;
+        }
+
+        textarea.wplng-translation-textarea {
+            display: block;
+            width: 100%;
+            min-height: 0;
+            height: auto;
+            transition: border-color .15s, box-shadow .15s;
+            max-height: none;
+            padding: 11px 13px;
+            margin: 0;
+            border: 1px solid vars.$control-border;
+            border-radius: vars.$radius;
+            background: vars.$surface;
+            color: vars.$ink;
+            font: 15px/1.55 vars.$font;
+            text-align: start;
+            box-shadow: none;
+            overflow: hidden;
+            resize: none;
+
+            &:focus {
+                border-color: vars.$purple;
+                outline: 0;
+                box-shadow: 0 0 0 3px vars.$purple-light;
+            }
+        }
+
+        .wplng-translation-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            margin-top: 10px;
+            font: 550 13px/1.4 vars.$font;
+        }
+
+        .wplng-mark-as-reviewed, .wplng-translation-footer-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wplng-mark-as-reviewed {
+            color: vars.$label;
+
+            input[type="checkbox"] {
+                @include controls.toggle;
+                cursor: pointer;
+                &:checked { background: vars.$teal; }
+                &:disabled { cursor: default; }
+            }
+
+            label {
+                padding: 0;
+                margin: 0;
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+            }
+
+            input:disabled + label { color: vars.$muted; cursor: default; }
+        }
+
+        .wplng-status-reviewed .wplng-mark-as-reviewed { color: vars.$teal; }
+
+        .wplng-generate {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            padding: 6px 9px;
+            border: none;
+            border-radius: 7px;
+            background: vars.$purple-pale;
+            color: vars.$purple;
+            font: inherit;
+            text-transform: none;
+            letter-spacing: normal;
+            box-shadow: none;
+            text-shadow: none;
+            cursor: pointer;
+
+            &::before {
+                content: "";
+                flex: 0 0 16px;
+                height: 16px;
+                mask: url("#{$icons}/refresh.svg") center / contain no-repeat;
+                background-color: currentColor;
+            }
+
+            &:hover { background: vars.$purple-light; }
+            &:disabled { opacity: .6; cursor: default; }
+        }
+
+        .wplng-generate-spin { color: vars.$purple; }
+
+        #wplng-discovery-url {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid vars.$line;
+            font-size: 13px;
+            color: vars.$muted;
+            a { color: vars.$purple; }
+        }
+
+        @media (max-width: vars.$mobile) {
+            textarea.wplng-translation-textarea { font-size: 16px; }
+        }
+    }
+}

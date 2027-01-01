@@ -17,7 +17,8 @@
 
 jQuery(document).ready(function ($) {
 
-    let wplngEditor = $("#wplng-translation-editor");
+    const wplngEditor = $("#wplng-translation-editor");
+    const dialog = document.getElementById("wplng-modal-edit-container");
 
     /**
      * Expand wpLingua sub-menu
@@ -36,22 +37,40 @@ jQuery(document).ready(function ($) {
      * Resize text area
      */
 
-    function wplngResizeTextArea($element) {
-        $element.height(0);
-        $element.height($element[0].scrollHeight - 4);
+    function wplngResizeTextArea() {
+        if (!this.offsetWidth) {
+            return;
+        }
+
+        this.style.height = "auto";
+        const border = this.offsetHeight - this.clientHeight;
+        this.style.height = (this.scrollHeight + border) + "px";
     }
 
+    function resizeFields() {
+        wplngEditor.find(".wplng-translation-textarea").each(wplngResizeTextArea);
+    }
 
-    /**
-     * CLose editor modal
-     */
+    // WordPress can resize or collapse the post box without resizing the window.
+    if (window.ResizeObserver && wplngEditor.length) {
+        let width;
+        const observer = new ResizeObserver(([entry]) => {
+            if (width !== entry.contentRect.width) {
+                width = entry.contentRect.width;
+                resizeFields();
+            }
+        });
+        observer.observe(wplngEditor[0]);
+    } else {
+        $(window).on("resize", resizeFields);
+    }
 
     function wplngCloseEditorModal() {
-        $("#wplng-modal-edit-container").hide();
-        $("#wplng-modal-edit-save").prop("disabled", false);
-        $("#wplng-modal-container").show();
-        wplngInputSignature.onload = '';
-        wplngInputSignature.now = '';
+        dialog.close();
+        wplngEditor.empty();
+        $("#wplng-modal-edit-error").prop("hidden", true);
+        wplngInputSignature.onload = wplngGetInputSignature();
+        wplngInputSignature.now = wplngInputSignature.onload;
     }
 
 
@@ -67,25 +86,7 @@ jQuery(document).ready(function ($) {
             now: wplngGetInputSignature()
         };
 
-        /**
-         * Resize text area
-         */
-
-        let wplngTextArea = wplngEditor.find(".wplng-edit-language textarea");
-
-        wplngTextArea.off("keyup.textarea").on("keyup.textarea", function () {
-            wplngResizeTextArea($(this));
-        });
-
-        $(window).resize(function () {
-            wplngTextArea.each(function () {
-                wplngResizeTextArea($(this));
-            });
-        });
-
-        wplngTextArea.each(function () {
-            wplngResizeTextArea($(this));
-        });
+        resizeFields();
 
         /**
          * Review
@@ -111,7 +112,8 @@ jQuery(document).ready(function ($) {
             reviewSelector.prop("disabled", $(this).val().trim() == "");
         });
 
-        wplngEditor.find('.wplng-edit-language textarea').on("keyup paste", function () {
+        wplngEditor.find('.wplng-edit-language textarea').on("input", function () {
+            wplngResizeTextArea.call(this);
 
             let parentSelector = wplngEditor.find("#wplng-translation-" + $(this).attr("lang"));
             let reviewSelector = wplngEditor.find("#wplng_mark_as_reviewed_" + $(this).attr("lang"));
@@ -152,10 +154,18 @@ jQuery(document).ready(function ($) {
                 return;
             }
 
-            let container = "#wplng-translation-" + target;
+            const container = $(this).closest(".wplng-edit-language");
 
-            wplngEditor.find(container + " .wplng-generate").attr("disabled", true);
-            wplngEditor.find(container + " .wplng-generate-spin").show();
+            const field = container.find("textarea");
+            const initialText = field.val();
+            const spin = container.find(".wplng-generate-spin");
+            $(this).prop("disabled", true);
+            spin.removeClass("dashicons-no").addClass("dashicons-update wplng-spin").show();
+
+            function generationFailed() {
+                spin.removeClass("dashicons-update wplng-spin").addClass("dashicons-no");
+                container.find(".wplng-generate").prop("disabled", false);
+            }
 
             $.ajax({
                 url: wplngI18nTranslation.ajaxUrl,
@@ -168,48 +178,25 @@ jQuery(document).ready(function ($) {
                 },
                 success: function (data) {
                     if (data.success) {
-                        let textarea = "#wplng_translation_" + target;
-                        $(textarea).val(data.data);
-
-                        if (data.data != "") {
-                            let parentSelector = wplngEditor.find("#wplng-translation-" + target);
-                            let reviewSelector = wplngEditor.find("#wplng_mark_as_reviewed_" + target);
-
-                            parentSelector.removeClass("wplng-status-generated");
-                            parentSelector.removeClass("wplng-status-reviewed");
-                            parentSelector.removeClass("wplng-status-ungenerated");
-
-                            parentSelector.addClass("wplng-status-reviewed");
-                            reviewSelector.prop("checked", true);
-                            reviewSelector.prop("disabled", false);
+                        // A different translation may have been opened during the request.
+                        if (!container[0].isConnected) {
+                            return;
                         }
-
-                        wplngResizeTextArea($(textarea));
-                        wplngCheckInputSignature();
-
-                        $(container + " .wplng-generate-spin").hide();
+                        // Keep any edits made while the generation request was pending.
+                        if (field.val() === initialText && !wplngEditor.prop("inert")) {
+                            field.val(data.data).trigger("input");
+                        }
+                        spin.hide();
 
                         setTimeout(function () {
-                            wplngEditor.find(container + " .wplng-generate").attr("disabled", false);
+                            container.find(".wplng-generate").attr("disabled", false);
                         }, 8000);
 
                     } else {
-                        console.log("wpLingua - Error:");
-                        console.log(data);
-                        wplngEditor.find(container + " .wplng-generate-spin")
-                            .removeClass("dashicons-update")
-                            .removeClass("wplng-spin")
-                            .addClass("dashicons-no");
+                        generationFailed();
                     }
                 },
-                error: function (data) {
-                    console.log("wpLingua - Error:");
-                    console.log(data);
-                    wplngEditor.find(container + " .wplng-generate-spin")
-                        .removeClass("dashicons-update")
-                        .removeClass("wplng-spin")
-                        .addClass("dashicons-no");
-                }
+                error: generationFailed
             });
 
         });
@@ -223,28 +210,30 @@ jQuery(document).ready(function ($) {
             .find(".wplng-edit-language textarea, .wplng-edit-language input")
             .on("change input propertychange", wplngCheckInputSignature);
 
-        $('#submitpost [type=submit], #wplng-modal-edit-save').click(function () {
-            wplngIsUpdatePost = true;
-        });
-
-        $(window).on('beforeunload', function () {
-            if (!wplngIsUpdatePost
-                && wplngInputSignature.onload != wplngInputSignature.now
-            ) {
-                return confirm(wplngI18nTranslation.message.exitPage);
-            }
-        });
-
     }
 
+    // Register the persistent handlers once, not on every dialog opening.
+    $('#submitpost [type=submit]').on("click", function () {
+        wplngIsUpdatePost = true;
+    });
+
+    $(window).on('beforeunload', function (event) {
+        if (!wplngIsUpdatePost && wplngInputSignature.onload !== wplngInputSignature.now) {
+            event.preventDefault();
+            return wplngI18nTranslation.message.exitPage;
+        }
+    });
 
     /**
      * Show all languages
      */
 
     $("#wplng-modal-edit-show-all").on("click", function () {
+        const current = wplngEditor.find("textarea:visible").first();
         $(this).hide();
         wplngEditor.find(".wplng-edit-language").show();
+        resizeFields();
+        current.trigger("focus");
     });
 
 
@@ -260,28 +249,21 @@ jQuery(document).ready(function ($) {
 
     function wplngGetInputSignature() {
 
-        let signature = "";
+        // Preserve field boundaries when text moves between languages.
+        const values = wplngEditor.find(".wplng-edit-language textarea, .wplng-edit-language input[type=checkbox]")
+            .map(function () {
+                return this.type === "checkbox" ? this.checked : this.value;
+            }).get();
 
-        wplngEditor.find(".wplng-edit-language textarea").each(function () {
-            signature += $(this).val();
-        });
-
-        wplngEditor.find(".wplng-edit-language input[type=checkbox]").each(function () {
-            signature += $(this).prop("checked");
-        });
-
-        return signature;
+        return JSON.stringify(values);
     }
 
     function wplngCheckInputSignature() {
 
         wplngInputSignature.now = wplngGetInputSignature();
 
-        if (wplngInputSignature.onload == wplngInputSignature.now) {
-            $("#wplng-modal-edit-save").prop("disabled", true);
-        } else {
-            $("#wplng-modal-edit-save").prop("disabled", false);
-        }
+        const save = $("#wplng-modal-edit-save");
+        save.prop("disabled", save.is("[aria-busy]") || wplngInputSignature.onload === wplngInputSignature.now);
     }
 
     wplngUpdateEditorEvents();
@@ -295,7 +277,10 @@ jQuery(document).ready(function ($) {
 
     function wplngEdit() {
 
-        // Change cursor to "progress" to indicate loading
+        if (dialog.open || dialog.hasAttribute("aria-busy")) {
+            return;
+        }
+        dialog.setAttribute("aria-busy", "true");
         $("html, body").css("cursor", "progress");
 
         $("#wplng-modal-edit-save").text(wplngI18nTranslation.message.buttonSave);
@@ -325,32 +310,21 @@ jQuery(document).ready(function ($) {
                     // Set edit URL
                     $("#wplng-modal-edit-post").attr("href", editURL);
 
-                    // Show the editor modal
-                    $("#wplng-modal-edit-container").show();
-
-                    // Hide translation list modal
-                    $("#wplng-modal-container").hide();
-
-                    // Update save button
                     $("#wplng-modal-edit-save").attr("data-wplng-post", post);
 
-                    // Hide "All languages" button if only one target language
-                    if (wplngEditor.find(".wplng-edit-language").length == 1) {
-                        $("#wplng-modal-edit-show-all").hide();
-                    } else {
-                        $("#wplng-modal-edit-show-all").show();
+                    const languages = wplngEditor.find(".wplng-edit-language");
+                    const current = languages.filter(function () {
+                        return this.getAttribute("wplng-lang") === wplngI18nTranslation.currentLanguage;
+                    });
+                    if (current.length) {
+                        languages.not(current).hide();
                     }
+                    $("#wplng-modal-edit-show-all").toggle(languages.length > 1 && current.length > 0);
 
-                    // Reload events
+                    dialog.showModal();
+                    $("#wplng-modal-edit-main").scrollTop(0);
                     wplngUpdateEditorEvents();
-
-                    // Hide not current languages
-                    let languagesToHide = ".wplng-edit-language:not([wplng-lang=";
-                    languagesToHide += wplngI18nTranslation.currentLanguage;
-                    languagesToHide += "])";
-
-                    wplngEditor.find(languagesToHide).hide();
-
+                    wplngEditor.find("textarea:visible").first().trigger("focus");
                 } else {
                     console.log("wpLingua - Error:");
                     console.log(data);
@@ -361,22 +335,25 @@ jQuery(document).ready(function ($) {
                 console.log(data);
             },
             complete: function () {
-                // Reset cursor to default after AJAX completes
-                $("html, body").css("cursor", "default");
+                dialog.removeAttribute("aria-busy");
+                $("html, body").css("cursor", "");
             }
         });
     }
 
-    $("#wplng-modal-edit-return").click(function () {
-        if (wplngInputSignature.onload != wplngInputSignature.now) {
-            if (confirm(wplngI18nTranslation.message.exitEditorModal)) {
-                wplngCloseEditorModal();
-            }
-        } else {
+    function requestClose(event) {
+        event.preventDefault();
+        if (dialog.hasAttribute("aria-busy")) {
+            return;
+        }
+        if (wplngInputSignature.onload === wplngInputSignature.now ||
+            confirm(wplngI18nTranslation.message.exitEditorModal)) {
             wplngCloseEditorModal();
         }
-    });
+    }
 
+    $("#wplng-modal-edit-return, #wplng-modal-edit-cancel").on("click", requestClose);
+    $(dialog).on("cancel", requestClose);
 
     /**
      * Save edited translation
@@ -384,9 +361,15 @@ jQuery(document).ready(function ($) {
 
     $("#wplng-modal-edit-save").click(function () {
 
-        $("#wplng-modal-edit-save").text(wplngI18nTranslation.message.buttonSaveInProgress);
+        const save = $(this);
+        const error = $("#wplng-modal-edit-error");
+        error.prop("hidden", true);
+        dialog.setAttribute("aria-busy", "true");
+        wplngEditor.prop("inert", true);
+        save.prop("disabled", true).attr("aria-busy", "true")
+            .text(wplngI18nTranslation.message.buttonSaveInProgress);
 
-        let text = $(this).text();
+        let text = "";
         let post = $(this).attr("data-wplng-post");
         let data = {
             action: 'wplng_ajax_save_modal',
@@ -440,13 +423,17 @@ jQuery(document).ready(function ($) {
                     wplngCloseEditorModal();
 
                 } else {
-                    console.log("wpLingua - Error:");
-                    console.log(data);
+                    error.prop("hidden", false);
                 }
             },
-            error: function (data) {
-                console.log("wpLingua - Error:");
-                console.log(data);
+            error: function () {
+                error.prop("hidden", false);
+            },
+            complete: function () {
+                dialog.removeAttribute("aria-busy");
+                wplngEditor.prop("inert", false);
+                save.removeAttr("aria-busy").text(wplngI18nTranslation.message.buttonSave);
+                wplngCheckInputSignature();
             }
         });
     });

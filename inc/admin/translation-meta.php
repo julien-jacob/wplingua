@@ -48,10 +48,10 @@ function wplng_translation_meta_box_html_output( $post ) {
 
 
 /**
- * Return HTML of translations editor in modal
+ * Render the shared translation fields for the post editor and the modal.
  *
  * @param WP_Post $post The post object.
- * @return string The HTML of the translations editor in the modal.
+ * @return string Translation editor markup.
  */
 function wplng_translation_editor_get_html( $post ) {
 
@@ -80,10 +80,7 @@ function wplng_translation_editor_get_html( $post ) {
 
 		// Make the notice
 		if ( wplng_str_contains( $text_source, '%wplng-search-query%' ) ) {
-			$html_notice .= '<div';
-			$html_notice .= ' class="wplng-help-box"';
-			$html_notice .= ' style="display: block; margin: 15px 0 -10px;"';
-			$html_notice .= '>';
+			$html_notice .= '<div class="wplng-help-box">';
 			$html_notice .= sprintf(
 				esc_html__( 'This text contains the tag %s, which will be replaced by the term the visitor searched for. Please keep it in your translation.', 'wplingua' ),
 				'<u>%wplng-search-query%</u>'
@@ -93,7 +90,6 @@ function wplng_translation_editor_get_html( $post ) {
 
 		$html .= '<div';
 		$html .= ' id="wplng-original-language" wplng-lang="' . esc_attr( $language_id ) . '"';
-		$html .= ' wplng-lang="' . esc_attr( $language_id ) . '"';
 		$html .= '>';
 
 		$html .= '<div id="wplng-source-title">';
@@ -105,7 +101,7 @@ function wplng_translation_editor_get_html( $post ) {
 		$html .= esc_html( $language['name'] );
 		$html .= esc_html__( ' - Original text: ', 'wplingua' );
 		$html .= '</div>'; // End #wplng-source-title
-		$html .= '<div id="wplng-source">';
+		$html .= '<div id="wplng-source" lang="' . esc_attr( $language_id ) . '" dir="' . esc_attr( $language['dir'] ) . '">';
 		$html .= esc_html( $text_source );
 		$html .= '</div>'; // End #wplng-source
 		$html .= '</div>'; // End #wplng-original-language
@@ -229,14 +225,14 @@ function wplng_translation_editor_get_html( $post ) {
 			$html .= ' class="wplng-flag"';
 			$html .= '>';
 			$html .= esc_html( $language['name'] );
-			$html .= esc_html__( ' - Translation: ', 'wplingua' );
 			$html .= '</label>';
 			$html .= '<textarea';
 			$html .= ' name="' . esc_attr( $name ) . '"';
 			$html .= ' id="' . esc_attr( $name ) . '"';
 			$html .= ' class="wplng-translation-textarea"';
 			$html .= ' lang="' . esc_attr( $language_id ) . '"';
-			$html .= ' spellcheck="false"';
+			$html .= ' dir="' . esc_attr( $language['dir'] ) . '"';
+			$html .= ' rows="1" spellcheck="false"';
 			$html .= '>';
 			$html .= esc_html( html_entity_decode( $textarea ) );
 			$html .= '</textarea>';
@@ -247,9 +243,7 @@ function wplng_translation_editor_get_html( $post ) {
 			}
 
 			$html .= '<div class="wplng-translation-footer">';
-			$html .= '<div class="wplng-translation-footer-left">';
-
-			$html .= '<fieldset class="wplng-mark-as-reviewed">';
+			$html .= '<div class="wplng-mark-as-reviewed">';
 
 			$html .= '<input';
 			$html .= ' type="checkbox"';
@@ -267,9 +261,7 @@ function wplng_translation_editor_get_html( $post ) {
 			$html .= esc_html__( 'Is reviewed', 'wplingua' );
 			$html .= '</label>';
 
-			$html .= '</fieldset>';
-
-			$html .= '</div>'; // End .wplng-translation-footer-right
+			$html .= '</div>'; // End .wplng-mark-as-reviewed
 			$html .= '<div class="wplng-translation-footer-right">';
 
 			$html .= '<span';
@@ -277,13 +269,12 @@ function wplng_translation_editor_get_html( $post ) {
 			$html .= ' style="display: none;"';
 			$html .= '></span> ';
 
-			$html .= '<a';
-			$html .= ' href="javascript:void(0);"';
+			$html .= '<button type="button"';
 			$html .= ' class="wplng-generate"';
 			$html .= ' wplng-lang="' . esc_attr( $language_id ) . '"';
 			$html .= '>';
 			$html .= esc_html( $generate_link );
-			$html .= '</a>';
+			$html .= '</button>';
 
 			$html .= '</div>'; // End .wplng-translation-footer-right
 			$html .= '</div>'; // End .wplng-translation-footer

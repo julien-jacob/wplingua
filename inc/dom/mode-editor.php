@@ -43,7 +43,7 @@ function wplng_dom_mode_editor( $dom, $args ) {
 
 	$asset_url = add_query_arg(
 		'ver',
-		WPLNG_PLUGIN_VERSION,
+		wplng_option_asset_version( 'assets/css/editor.css' ),
 		plugins_url() . '/wplingua/assets/css/editor.css'
 	);
 
