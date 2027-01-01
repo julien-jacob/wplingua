@@ -23,7 +23,7 @@ function wplng_admin_bar_assets() {
 		'wplingua-admin-bar',
 		plugins_url( $file, WPLNG_PLUGIN_DIR . '/wplingua.php' ),
 		array( 'admin-bar' ),
-		wplng_option_asset_version( $file )
+		wplng_asset_version( $file )
 	);
 }
 

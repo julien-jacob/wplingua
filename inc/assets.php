@@ -7,6 +7,25 @@ if ( ! defined( 'WPINC' ) ) {
 
 
 /**
+ * Append the file modification time only on local and development sites.
+ *
+ * @param string $file Asset path relative to the plugin directory.
+ * @return string Asset version.
+ */
+function wplng_asset_version( $file ) {
+
+	if ( ! in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
+		return WPLNG_PLUGIN_VERSION;
+	}
+
+	$path     = WPLNG_PLUGIN_DIR . '/' . $file;
+	$modified = is_file( $path ) ? filemtime( $path ) : false;
+
+	return false !== $modified ? WPLNG_PLUGIN_VERSION . '.' . $modified : WPLNG_PLUGIN_VERSION;
+}
+
+
+/**
  * Register asset for wpLingua in front (CSS, JS)
  *
  * @return void
@@ -71,7 +90,7 @@ function wplng_register_assets() {
 			'wplingua-translation',
 			plugins_url() . '/wplingua/assets/js/admin/edit-translation.js',
 			array( 'jquery' ),
-			wplng_option_asset_version( 'assets/js/admin/edit-translation.js' )
+			wplng_asset_version( 'assets/js/admin/edit-translation.js' )
 		);
 
 		wp_localize_script(

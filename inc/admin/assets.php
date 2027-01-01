@@ -7,15 +7,6 @@ if ( ! defined( 'WPINC' ) ) {
 
 
 /**
- * Version compiled option assets independently during development.
- */
-function wplng_option_asset_version( $file ) {
-	$path = WPLNG_PLUGIN_DIR . '/' . $file;
-	return is_file( $path ) ? WPLNG_PLUGIN_VERSION . '.' . filemtime( $path ) : WPLNG_PLUGIN_VERSION;
-}
-
-
-/**
  * Load the common behavior and the stylesheet for exactly one settings screen.
  * Only screens with their own interactions need a second script.
  */
@@ -29,7 +20,7 @@ function wplng_enqueue_option_assets( $page, $has_script = true ) {
 		'wplingua-option',
 		plugins_url( $common, $plugin ),
 		array( 'jquery' ),
-		wplng_option_asset_version( $common )
+		wplng_asset_version( $common )
 	);
 
 	if ( $has_script ) {
@@ -38,7 +29,7 @@ function wplng_enqueue_option_assets( $page, $has_script = true ) {
 			$handle,
 			plugins_url( $script, $plugin ),
 			array( 'wplingua-option' ),
-			wplng_option_asset_version( $script )
+			wplng_asset_version( $script )
 		);
 	}
 
@@ -46,7 +37,7 @@ function wplng_enqueue_option_assets( $page, $has_script = true ) {
 		$handle,
 		plugins_url( $style, $plugin ),
 		array(),
-		wplng_option_asset_version( $style )
+		wplng_asset_version( $style )
 	);
 }
 
@@ -273,7 +264,7 @@ function wplng_translation_edit_assets() {
 			'wplingua-edit-translation',
 			plugins_url() . '/wplingua/assets/js/admin/edit-translation.js',
 			array( 'jquery' ),
-			wplng_option_asset_version( 'assets/js/admin/edit-translation.js' )
+			wplng_asset_version( 'assets/js/admin/edit-translation.js' )
 		);
 
 		/**
@@ -306,7 +297,7 @@ function wplng_translation_edit_assets() {
 			'wplingua-edit-translation',
 			plugins_url() . '/wplingua/assets/css/admin/edit-translation.css',
 			array(),
-			wplng_option_asset_version( 'assets/css/admin/edit-translation.css' )
+			wplng_asset_version( 'assets/css/admin/edit-translation.css' )
 		);
 
 	}
@@ -365,7 +356,7 @@ function wplng_slug_edit_assets() {
 			'wplingua-edit-slug',
 			plugins_url() . '/wplingua/assets/js/admin/edit-slug.js',
 			array( 'jquery' ),
-			wplng_option_asset_version( 'assets/js/admin/edit-slug.js' )
+			wplng_asset_version( 'assets/js/admin/edit-slug.js' )
 		);
 
 		/**
@@ -398,7 +389,7 @@ function wplng_slug_edit_assets() {
 			'wplingua-edit-slug',
 			plugins_url() . '/wplingua/assets/css/admin/edit-slug.css',
 			array(),
-			wplng_option_asset_version( 'assets/css/admin/edit-slug.css' )
+			wplng_asset_version( 'assets/css/admin/edit-slug.css' )
 		);
 
 	}

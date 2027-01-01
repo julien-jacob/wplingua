@@ -44,7 +44,7 @@ function wplng_dom_mode_list( $dom, $args ) {
 
 	$asset_url = add_query_arg(
 		'ver',
-		wplng_option_asset_version( 'assets/css/list.css' ),
+		wplng_asset_version( 'assets/css/list.css' ),
 		plugins_url() . '/wplingua/assets/css/list.css'
 	);
 
