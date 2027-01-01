@@ -1,0 +1,46 @@
+@use "header";
+@use "admin/settings-variables" as vars;
+
+#wpadminbar .ab-top-menu > :is(#wp-admin-bar-wplingua-menu, #wp-admin-bar-wplingua-edit-translations) {
+    > .ab-item {
+        display: flex;
+        align-items: center;
+        padding-inline: 5px;
+    }
+
+    .wplng-bar-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: inherit;
+        font: inherit;
+        line-height: 22px;
+        white-space: nowrap;
+
+        &::before {
+            content: "";
+            width: 18px;
+            height: 18px;
+            background-color: currentColor;
+            mask: url("../images/icons/translate.svg") center / contain no-repeat;
+        }
+    }
+
+    &:is(:hover, .hover, :focus-within) .wplng-bar-label {
+        color: vars.$mint;
+    }
+
+    :is(.wplingua-list, .wplingua-translated) & {
+        .wplng-bar-label {
+            padding: 2px 8px 2px 5px;
+            border-radius: 6px;
+            background: #7853dc;
+            color: vars.$surface;
+            font-weight: 600;
+        }
+
+        &:is(:hover, .hover, :focus-within) .wplng-bar-label {
+            background: vars.$purple;
+        }
+    }
+}

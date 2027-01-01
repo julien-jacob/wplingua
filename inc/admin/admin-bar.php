@@ -7,6 +7,38 @@ if ( ! defined( 'WPINC' ) ) {
 
 
 /**
+ * The toolbar is also shown on pages excluded from translation.
+ */
+function wplng_admin_bar_assets() {
+	if ( ! is_admin_bar_showing() || ! current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+
+	if ( is_admin() && ! wplng_admin_bar_is_post_editor() ) {
+		return;
+	}
+
+	$file = 'assets/css/admin-bar.css';
+	wp_enqueue_style(
+		'wplingua-admin-bar',
+		plugins_url( $file, WPLNG_PLUGIN_DIR . '/wplingua.php' ),
+		array( 'admin-bar' ),
+		wplng_option_asset_version( $file )
+	);
+}
+
+
+/** Check the screens eligible for the Translations shortcut. */
+function wplng_admin_bar_is_post_editor() {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	return isset( $screen->base, $screen->id )
+		&& 'post' === $screen->base
+		&& in_array( $screen->id, array( 'page', 'post' ), true );
+}
+
+
+/**
  * Add wpLingua menu in Admin Bar for wpLingua
  *
  * @return void
@@ -22,7 +54,7 @@ function wplng_admin_bar_menu() {
 	$wp_admin_bar->add_menu(
 		array(
 			'id'    => 'wplingua-menu',
-			'title' => __( 'wpLingua', 'wplingua' ),
+			'title' => '<span class="wplng-bar-label">' . esc_html__( 'wpLingua', 'wplingua' ) . '</span>',
 			'href'  => false,
 		)
 	);
@@ -218,23 +250,7 @@ function wplng_admin_bar_edit() {
 	 * Check the current page
 	 */
 
-	if ( ! function_exists( 'get_current_screen' )
-		|| ! is_admin()
-		|| ! current_user_can( 'edit_posts' )
-	) {
-		return;
-	}
-
-	$current_screen = get_current_screen();
-
-	if ( empty( $current_screen->base )
-		|| empty( $current_screen->id )
-		|| 'post' !== $current_screen->base
-		|| (
-			'page' !== $current_screen->id
-			&& 'post' !== $current_screen->id
-		)
-	) {
+	if ( ! is_admin() || ! current_user_can( 'edit_posts' ) || ! wplng_admin_bar_is_post_editor() ) {
 		return;
 	}
 
@@ -276,7 +292,7 @@ function wplng_admin_bar_edit() {
 	$wp_admin_bar->add_menu(
 		array(
 			'id'    => 'wplingua-edit-translations',
-			'title' => __( 'Translations', 'wplingua' ),
+			'title' => '<span class="wplng-bar-label">' . esc_html__( 'Translations', 'wplingua' ) . '</span>',
 			'href'  => $url,
 		)
 	);
