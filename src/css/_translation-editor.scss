@@ -1,9 +1,9 @@
 @use "admin/settings-variables" as vars;
 @use "admin/settings-controls" as controls;
 
-// The same fields appear in the front-end dialog and the translation post.
-@mixin fields($icons) {
-    #wplng-translation-editor {
+// Shared by the translation dialog and both WordPress post editors.
+@mixin fields($icons, $type: "translation", $field: "textarea.wplng-translation-textarea") {
+    #wplng-#{$type}-editor {
         --purple: #{vars.$purple};
         color: vars.$ink;
         font: 14px/1.5 vars.$font;
@@ -62,7 +62,7 @@
             border-top: 1px solid vars.$line;
         }
 
-        textarea.wplng-translation-textarea {
+        #{$field} {
             display: block;
             width: 100%;
             min-height: 0;
@@ -88,7 +88,7 @@
             }
         }
 
-        .wplng-translation-footer {
+        .wplng-#{$type}-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -98,7 +98,7 @@
             font: 550 13px/1.4 vars.$font;
         }
 
-        .wplng-mark-as-reviewed, .wplng-translation-footer-right {
+        .wplng-mark-as-reviewed, .wplng-#{$type}-footer-right {
             display: flex;
             align-items: center;
             gap: 8px;
@@ -169,7 +169,7 @@
         }
 
         @media (max-width: vars.$mobile) {
-            textarea.wplng-translation-textarea { font-size: 16px; }
+            #{$field} { font-size: 16px; }
         }
     }
 }

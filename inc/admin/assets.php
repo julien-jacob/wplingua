@@ -365,7 +365,7 @@ function wplng_slug_edit_assets() {
 			'wplingua-edit-slug',
 			plugins_url() . '/wplingua/assets/js/admin/edit-slug.js',
 			array( 'jquery' ),
-			WPLNG_PLUGIN_VERSION
+			wplng_option_asset_version( 'assets/js/admin/edit-slug.js' )
 		);
 
 		/**
@@ -398,7 +398,7 @@ function wplng_slug_edit_assets() {
 			'wplingua-edit-slug',
 			plugins_url() . '/wplingua/assets/css/admin/edit-slug.css',
 			array(),
-			WPLNG_PLUGIN_VERSION
+			wplng_option_asset_version( 'assets/css/admin/edit-slug.css' )
 		);
 
 	}

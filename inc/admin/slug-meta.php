@@ -63,7 +63,7 @@ function wplng_slug_editor_get_html( $post ) {
 
 	$meta = get_post_meta( $post->ID );
 
-	// Display original text
+	// Display original slug
 	if ( ! empty( $meta['wplng_slug_original'][0] )
 		&& is_string( $meta['wplng_slug_original'][0] )
 		&& ! empty( $meta['wplng_slug_original_language_id'][0] )
@@ -88,14 +88,14 @@ function wplng_slug_editor_get_html( $post ) {
 		$html .= esc_html( $language['name'] );
 		$html .= esc_html__( ' - Original slug: ', 'wplingua' );
 		$html .= '</div>'; // End #wplng-source-title
-		$html .= '<div id="wplng-source">/';
+		$html .= '<div id="wplng-source" lang="' . esc_attr( $language_id ) . '" dir="' . esc_attr( $language['dir'] ) . '">/';
 		$html .= esc_html( $slug );
 		$html .= '/</div>'; // End #wplng-source
 		$html .= '</div>'; // End #wplng-original-language
 
 	}
 
-	// Foreach translation, display form textarea to edit
+	// Display an editable slug for each target language.
 	if ( ! empty( $meta['wplng_slug_translations'][0] )
 		&& is_string( $meta['wplng_slug_translations'][0] )
 	) {
@@ -223,7 +223,6 @@ function wplng_slug_editor_get_html( $post ) {
 			$html .= ' class="wplng-flag"';
 			$html .= '>';
 			$html .= esc_html( $language['name'] );
-			$html .= esc_html__( ' - Slug translation: ', 'wplingua' );
 			$html .= '</label>';
 			$html .= '<input';
 			$html .= ' type="text"';
@@ -231,7 +230,8 @@ function wplng_slug_editor_get_html( $post ) {
 			$html .= ' id="' . esc_attr( $name ) . '"';
 			$html .= ' class="wplng-slug-input"';
 			$html .= ' lang="' . esc_attr( $language_id ) . '"';
-			$html .= ' spellcheck="false"';
+			$html .= ' dir="' . esc_attr( $language['dir'] ) . '"';
+			$html .= ' spellcheck="false" autocapitalize="off"';
 			$html .= ' value="/' . esc_attr( $slug_input ) . '/"';
 			$html .= '>';
 
@@ -241,9 +241,7 @@ function wplng_slug_editor_get_html( $post ) {
 			}
 
 			$html .= '<div class="wplng-slug-footer">';
-			$html .= '<div class="wplng-slug-footer-left">';
-
-			$html .= '<fieldset class="wplng-mark-as-reviewed">';
+			$html .= '<div class="wplng-mark-as-reviewed">';
 
 			$html .= '<input';
 			$html .= ' type="checkbox"';
@@ -261,9 +259,7 @@ function wplng_slug_editor_get_html( $post ) {
 			$html .= esc_html__( 'Is reviewed', 'wplingua' );
 			$html .= '</label>';
 
-			$html .= '</fieldset>';
-
-			$html .= '</div>'; // End .wplng-translation-footer-right
+			$html .= '</div>'; // End .wplng-mark-as-reviewed
 			$html .= '<div class="wplng-slug-footer-right">';
 
 			$html .= '<span';
@@ -271,16 +267,15 @@ function wplng_slug_editor_get_html( $post ) {
 			$html .= ' style="display: none;"';
 			$html .= '></span> ';
 
-			$html .= '<a';
-			$html .= ' href="javascript:void(0);"';
+			$html .= '<button type="button"';
 			$html .= ' class="wplng-generate"';
 			$html .= ' wplng-lang="' . esc_attr( $language_id ) . '"';
 			$html .= '>';
 			$html .= esc_html( $generate_link );
-			$html .= '</a>';
+			$html .= '</button>';
 
-			$html .= '</div>'; // End .wplng-translation-footer-right
-			$html .= '</div>'; // End .wplng-translation-footer
+			$html .= '</div>'; // End .wplng-slug-footer-right
+			$html .= '</div>'; // End .wplng-slug-footer
 			$html .= '</div>'; // End .wplng-edit-language
 
 		}
