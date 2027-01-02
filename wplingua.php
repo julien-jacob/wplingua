@@ -341,6 +341,12 @@ function wplng_start() {
 		// Set alternate links with hreflang parametters
 		add_action( 'wp_head', 'wplng_link_alternate_hreflang', 1 );
 
+		// All in One SEO handles its own XML output.
+		if ( get_option( 'wplng_sitemap_xml', true ) ) {
+			add_filter( 'aioseo_sitemap_post', 'wplng_aioseo_filter_sitemap_post', 10, 2 );
+			add_filter( 'aioseo_sitemap_term', 'wplng_aioseo_filter_sitemap_term', 10, 2 );
+		}
+
 		// Disable web browser automatic translation
 		add_action( 'language_attributes', 'wplng_disable_web_browser_auto_translate' );
 
@@ -356,6 +362,17 @@ function wplng_start() {
 
 		// Redirect page if is called with an untranslate slug
 		add_action( 'template_redirect', 'wplng_redirect_translated_slug' );
+
+		// Redirect by browser language, after alternate links or slug redirects.
+		switch ( get_option( 'wplng_browser_language_redirect', 'disable' ) ) {
+			case 'js_only':
+				add_action( 'wp_head', 'wplng_browser_language_redirect_js_only', 2 );
+				break;
+
+			case 'php_js':
+				add_action( 'template_redirect', 'wplng_browser_language_redirect_php_js' );
+				break;
+		}
 
 		/**
 		 * Generate JSON translation on the fly for wp-i18n.js
@@ -407,6 +424,13 @@ function wplng_start() {
 
 		do_action( 'wplng_initialized' );
 
+		// Older PRO builds register these same features during wplng_initialized.
+		if ( function_exists( 'wplngpro_start' ) ) {
+			remove_filter( 'aioseo_sitemap_post', 'wplngpro_aioseo_filter_sitemap_post' );
+			remove_filter( 'aioseo_sitemap_term', 'wplngpro_aioseo_filter_sitemap_term' );
+			remove_action( 'wp_head', 'wplngpro_browser_language_redirect_js_only', 2 );
+			remove_action( 'template_redirect', 'wplngpro_browser_language_redirect_php_js' );
+		}
 	}
 }
 wplng_start();

@@ -375,18 +375,14 @@ function wplng_settings_part_features() {
 	$pro_is_enable   = function_exists( 'wplngpro_is_enable' ) && wplngpro_is_enable();
 	$search_is_allow = $pro_is_enable && in_array( 'search', $api_features );
 
-	// Disabled fields are not submitted: send the saved values to keep them
-	if ( ! $pro_is_enable ) {
-		$pro_options = array(
-			'wplng_sitemap_xml'               => get_option( 'wplng_sitemap_xml', 1 ),
-			'wplng_sitemap_xsl_override'      => get_option( 'wplng_sitemap_xsl_override' ),
-			'wplng_translate_search'          => get_option( 'wplng_translate_search' ),
-			'wplng_browser_language_redirect' => get_option( 'wplng_browser_language_redirect', 'disable' ),
-		);
+	// Preserve the saved search setting when the field is disabled.
+	if ( ! $search_is_allow ) {
+		echo '<input type="hidden" name="wplng_translate_search" value="' . esc_attr( get_option( 'wplng_translate_search' ) ) . '"/>';
+	}
 
-		foreach ( $pro_options as $name => $value ) {
-			echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"/>';
-		}
+	$browser_language_redirect = get_option( 'wplng_browser_language_redirect', 'disable' );
+	if ( ! in_array( $browser_language_redirect, array( 'disable', 'js_only', 'php_js' ), true ) ) {
+		$browser_language_redirect = 'disable';
 	}
 
 	// ------------------------------------------------------------------------
@@ -413,8 +409,8 @@ function wplng_settings_part_features() {
 	</div>
 
 	<fieldset>
-		<input type="checkbox" id="wplng_sitemap_xml" name="wplng_sitemap_xml" value="1" <?php checked( 1, $pro_is_enable && get_option( 'wplng_sitemap_xml', 1 ), true ); ?> <?php disabled( false, $pro_is_enable, true ); ?>/>
-		<label for="wplng_sitemap_xml"><?php esc_html_e( 'Multilingual XML sitemap', 'wplingua' ); ?> <span class="wplng-pro-badge">PRO</span><small><?php esc_html_e( 'Include translated pages in sitemaps.', 'wplingua' ); ?></small></label>
+		<input type="checkbox" id="wplng_sitemap_xml" name="wplng_sitemap_xml" value="1" <?php checked( 1, get_option( 'wplng_sitemap_xml', 1 ), true ); ?>/>
+		<label for="wplng_sitemap_xml"><?php esc_html_e( 'Multilingual XML sitemap', 'wplingua' ); ?><small><?php esc_html_e( 'Include translated pages in sitemaps.', 'wplingua' ); ?></small></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-sitemap-xml"></span>
 	</fieldset>
 
@@ -425,12 +421,11 @@ function wplng_settings_part_features() {
 		<p><?php esc_html_e( 'This greatly improves SEO visibility, ensuring that search engines can easily find and index your content in every language.', 'wplingua' ); ?></p>
 		<hr>
 		<p><?php esc_html_e( 'wpLingua uses a universal method that intercepts and extends sitemap. It works with the native WordPress sitemap and with popular SEO plugins such as Yoast SEO, Rank Math, All in One SEO, SEOPress, etc.', 'wplingua' ); ?></p>
-		<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 	</div>
 
 	<fieldset>
-		<input type="checkbox" id="wplng_sitemap_xsl_override" name="wplng_sitemap_xsl_override" value="1" <?php checked( 1, $pro_is_enable && get_option( 'wplng_sitemap_xsl_override', false ), true ); ?> <?php disabled( false, $pro_is_enable, true ); ?>/>
-		<label for="wplng_sitemap_xsl_override"><?php esc_html_e( 'wpLingua sitemap design', 'wplingua' ); ?> <span class="wplng-pro-badge">PRO</span></label>
+		<input type="checkbox" id="wplng_sitemap_xsl_override" name="wplng_sitemap_xsl_override" value="1" <?php checked( 1, get_option( 'wplng_sitemap_xsl_override', false ), true ); ?>/>
+		<label for="wplng_sitemap_xsl_override"><?php esc_html_e( 'wpLingua sitemap design', 'wplingua' ); ?></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-sitemap-xsl"></span>
 	</fieldset>
 
@@ -441,7 +436,6 @@ function wplng_settings_part_features() {
 		<hr>
 		<p><?php esc_html_e( 'Note: This only affects how the sitemap is displayed in your browser. The actual XML data sent to search engines remains unchanged and fully compatible with all SEO standards.', 'wplingua' ); ?></p>
 		<p><?php esc_html_e( 'This option has no effect when using All In One SEO, as this plugin handles the display of translated links itself.', 'wplingua' ); ?></p>
-		<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 	</div>
 	<br>
 	
@@ -489,8 +483,8 @@ function wplng_settings_part_features() {
 	</div>
 
 	<fieldset>
-		<input type="checkbox" id="wplng_browser_language_redirect_checkbox" name="wplng_browser_language_redirect_checkbox" value="1" <?php disabled( false, $pro_is_enable, true ); ?>/> 
-		<label for="wplng_browser_language_redirect_checkbox"><?php esc_html_e( 'Browser language redirect', 'wplingua' ); ?> <span class="wplng-pro-badge">PRO</span></label>
+		<input type="checkbox" id="wplng_browser_language_redirect_checkbox" name="wplng_browser_language_redirect_checkbox" value="1" <?php checked( 'disable' !== $browser_language_redirect ); ?>/>
+		<label for="wplng_browser_language_redirect_checkbox"><?php esc_html_e( 'Browser language redirect', 'wplingua' ); ?></label>
 		<span title="<?php esc_attr_e( 'Click to expand', 'wplingua' ); ?>" wplng-help-box="#wplng-hb-feature-browser-language-redirect"></span>
 
 		<div class="wplng-help-box" id="wplng-hb-feature-browser-language-redirect">
@@ -504,41 +498,26 @@ function wplng_settings_part_features() {
 			<hr>
 			<p><strong><?php esc_html_e( 'PHP and JS:', 'wplingua' ); ?></strong></p>
 			<p><?php esc_html_e( 'The redirect is performed server-side with PHP, which makes it faster and more seamless for visitors. In addition, a cookie is set via JavaScript to remember the user’s preferred language for future visits. While this provides the smoothest experience, it can sometimes conflict with caching systems (static pages, CDN, aggressive cache settings) and may cause incorrect redirects in certain setups.', 'wplingua' ); ?></p>
-			<?php echo wplng_get_pro_link( '<hr><p>', '</p>' ); ?>
 		</div>
 	</fieldset>
 
-	<fieldset id="wplng-browser-language-fieldset" <?php disabled( false, $pro_is_enable, true ); ?>>
-		<?php
-
-		$wbrowser_language_redirect = get_option( 'wplng_browser_language_redirect', 'disable' );
-
-		if ( ! $pro_is_enable
-			|| ( $wbrowser_language_redirect !== 'disable'
-				&& $wbrowser_language_redirect !== 'js_only'
-				&& $wbrowser_language_redirect !== 'php_js'
-			)
-		) {
-			$wbrowser_language_redirect = 'disable';
-		}
-
-		?>
+	<fieldset id="wplng-browser-language-fieldset">
 		<label>
-			<input type="radio" name="wplng_browser_language_redirect" value="disable" <?php checked( $wbrowser_language_redirect, 'disable' ); ?> />
+			<input type="radio" name="wplng_browser_language_redirect" value="disable" <?php checked( $browser_language_redirect, 'disable' ); ?> />
 			<?php esc_html_e( 'Disable (recommended)', 'wplingua' ); ?> 
 		</label>
 
 		<br>
 
 		<label>
-			<input type="radio" name="wplng_browser_language_redirect" value="js_only" <?php checked( $wbrowser_language_redirect, 'js_only' ); ?> />
+			<input type="radio" name="wplng_browser_language_redirect" value="js_only" <?php checked( $browser_language_redirect, 'js_only' ); ?> />
 			<?php esc_html_e( 'Enable with JS only', 'wplingua' ); ?> 
 		</label>
 
 		<br>
 
 		<label>
-			<input type="radio" name="wplng_browser_language_redirect" value="php_js" <?php checked( $wbrowser_language_redirect, 'php_js' ); ?> />
+			<input type="radio" name="wplng_browser_language_redirect" value="php_js" <?php checked( $browser_language_redirect, 'php_js' ); ?> />
 			<?php esc_html_e( 'Enable with PHP and JS', 'wplingua' ); ?> 
 		</label>
 	</fieldset>

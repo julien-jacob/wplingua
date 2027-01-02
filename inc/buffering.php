@@ -141,13 +141,12 @@ function wplng_ob_start() {
 		 * Is an XML sitemap
 		 */
 
-		if ( ! get_option( 'wplng_sitemap_xml', true )
-			|| ! function_exists( 'wplngpro_sitemap_add_hreflang_links' )
-		) {
+		// All in One SEO renders the alternate links through its own filters.
+		if ( function_exists( 'aioseo' ) || ! get_option( 'wplng_sitemap_xml', true ) ) {
 			return;
 		}
 
-		ob_start( 'wplngpro_sitemap_add_hreflang_links' );
+		ob_start( 'wplng_sitemap_add_hreflang_links' );
 
 	} else {
 
